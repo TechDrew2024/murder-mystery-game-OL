@@ -961,6 +961,20 @@ renderChars(); updateStatus();
    a lightweight no-preflight variant of the same endpoint — and sticks
    with the first that answers. See sbAttempts. */
 var SB_URL="https://ducyyznhdqiioaabmgmn.supabase.co";
+/* SERVER PROXY URL — optional, and empty by default. Some networks block
+   browsers from reaching *.supabase.co directly ("Failed to fetch" on both
+   the direct and lightweight paths below). If you deploy the companion
+   server proxy (a small Vercel function that forwards requests to this
+   Supabase project and adds the anon key server-side), paste its deployed
+   URL between the quotes on the next line, e.g.
+   "https://murder-mystery-game-ol.vercel.app/api/sb"
+   While SB_PROXY_URL is non-empty, every Supabase REST call tries the
+   proxy FIRST (no apikey / Authorization headers are sent — the proxy
+   adds the key); if the proxy itself cannot be reached at all, the call
+   falls back to the existing direct path, then the lightweight path.
+   Leave it empty ("") until the proxy is deployed: with it empty,
+   behaviour is exactly as before — direct path first, then lightweight. */
+const SB_PROXY_URL = "https://murder-mystery-game-ol.vercel.app/api/sb";
 /* EMBEDDED PUBLIC ANON KEY — paste the project's anon public key
    between the quotes on the next line (Supabase → Settings → API →
    anon public). It is a long token starting with "eyJ". Until it is
@@ -995,7 +1009,7 @@ function sbHeaders(extra,hasBody){ var h={"apikey":SB_KEY,"Authorization":"Beare
    is tried. An error page with no PostgREST body (a gateway error) just
    moves on to the next path. */
 var sbTransport=null;
-var SB_TRANSPORT_LABEL={"direct":"a direct connection","simple":"a lightweight direct connection (key in the link, no preflight)"};
+var SB_TRANSPORT_LABEL={"proxy":"the server proxy","direct":"a direct connection","simple":"a lightweight direct connection (key in the link, no preflight)"};
 function sbWithKeyParam(path){ return path+(path.indexOf("?")>-1?"&":"?")+"apikey="+encodeURIComponent(SB_KEY); }
 function sbAttempts(path,opts){
   var hasBody=!!opts.body;
@@ -1022,6 +1036,25 @@ function sbFetchOnce(url,headers,opts){
   if(ctrl){ init.signal=ctrl.signal; timer=setTimeout(function(){ try{ctrl.abort();}catch(e){} },10000); }
   return fetch(url,init).then(function(r){ if(timer)clearTimeout(timer); return r; },function(e){ if(timer)clearTimeout(timer); throw e; });
 }
+/* ---- Server proxy (used only when SB_PROXY_URL is set) ----
+   The proxy URL carries the table in ?t= and the original PostgREST
+   query string after it, e.g. path "rooms?id=eq.5&select=*" becomes
+   SB_PROXY_URL + "?t=rooms&id=eq.5&select=*". Method and body are the
+   same as the direct call. NO apikey / Authorization headers are sent —
+   the proxy adds the key server-side; other headers the call needs
+   (Content-Type, Prefer) are kept. */
+function sbProxyUrl(path){
+  var q=path.indexOf("?");
+  var table=q>-1?path.slice(0,q):path;
+  var qs=q>-1?path.slice(q+1):"";
+  return SB_PROXY_URL+"?t="+encodeURIComponent(table)+(qs?("&"+qs):"");
+}
+function sbProxyHeaders(opts){
+  var h={};
+  if(opts.body)h["Content-Type"]="application/json";
+  if(opts.headers)for(var k in opts.headers){ var lk=k.toLowerCase(); if(lk==="apikey"||lk==="authorization")continue; h[k]=opts.headers[k]; }
+  return h;
+}
 function sb(path,opts){
   opts=opts||{};
   var attempts=sbAttempts(path,opts);
@@ -1045,6 +1078,27 @@ function sb(path,opts){
       if(e&&typeof e.status==="number"&&e.data)throw e;
       lastErr=e;
       return next(i+1);
+    });
+  }
+  /* Proxy first (only when SB_PROXY_URL is set): if the proxy returns
+     ANY HTTP response, that response is the result — it is read exactly
+     like a direct answer, including PostgREST error bodies, and no
+     other path is tried. Only if the proxy fetch itself throws (a
+     network error — the proxy could not be reached at all) do we fall
+     back to the existing paths: direct first, then lightweight. */
+  if(SB_PROXY_URL){
+    return sbFetchOnce(sbProxyUrl(path),sbProxyHeaders(opts),opts).then(function(r){
+      if(r.status===204){ sbTransport="proxy"; return null; }
+      return r.text().then(function(txt){ var data=null; try{data=txt?JSON.parse(txt):null;}catch(e){}
+        if(!r.ok){
+          if(data&&(data.message||data.code)){ sbTransport="proxy"; var err=new Error(data.message||("Supabase error "+r.status)); err.status=r.status; err.data=data; throw err; }
+          sbTransport="proxy"; var perr=new Error("Proxy returned HTTP "+r.status); perr.status=r.status; throw perr;
+        }
+        sbTransport="proxy";
+        return data; });
+    }).catch(function(e){
+      if(e&&typeof e.status==="number")throw e;
+      return next(0);
     });
   }
   return next(0);
