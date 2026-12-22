@@ -459,7 +459,7 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:13.5px;border-top:1px so
         <p class="muted" style="margin:6px 0 0">In a group game, each friend picks a different character. Read only your own script in the next step — that's the whole game. If you're hosting, assign roles first, then let each player read privately.</p>
         <div class="room-panel" id="roomPanel">
           <h4>🌐 Play together — rooms for this case</h4>
-          <p class="muted" style="margin:0;font-size:14px">Playing <strong>The Last Toast at Harrow House</strong> with friends on their own devices? Pick your name, then <strong>join an open room below</strong> — or <strong>create a new room</strong> and host it. Character picks lock for the whole room, and the host advances rounds, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
+          <p class="muted" style="margin:0;font-size:14px">Playing <strong>The Last Toast at Harrow House</strong> with friends on their own devices? Pick your name, then <strong>join an open room below</strong> — or <strong>create a new room</strong> and host it. Character picks lock for the whole room — <strong>one character, one player</strong> — and when you tap start the page checks the room again: if two players somehow hold the same character, the game will not start until one of them picks a different one. The host advances rounds, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
           <p class="muted" style="font-size:13.5px;margin:8px 0 0">No setup, no keys to paste. Tap <strong>Create a new room</strong> and the room is created in the host's Supabase automatically — or join one from the list. When the last player leaves a room, it is deleted automatically.</p>
           <div id="roomLobby">
             <div class="room-row">
@@ -917,7 +917,62 @@ function renderReveal(){
   if(state.char){ TASKS[state.char.id].forEach(function(t){ var st=taskState(t); thtml+='<li>'+(st==="done"?"✅":st==="failed"?"❌":"⬜")+' <strong>Round '+t.r+':</strong> '+t.title+' — '+(st==="done"?"complete (+10)":st==="failed"?"missed (0)":"never attempted (0)")+'</li>'; }); }
   $("taskResults").innerHTML=thtml;
 }
-$("toScriptBtn").addEventListener("click",function(){ renderIntro(); setStep("intro"); });
+$("toScriptBtn").addEventListener("click",function(){
+  /* Synced-room gate: a character is one player only. Before the game can
+     start (and before any private background/script is shown), re-check the
+     room on the server: my own seat must hold exactly the character I picked,
+     and no other seat may hold the same character. Solo / pass-and-play
+     (no active room) starts exactly as before. */
+  if(typeof room==="undefined"||!room||!room.active){ renderIntro(); setStep("intro"); return; }
+  var btn=$("toScriptBtn");
+  var blockStart=function(msg,clearPick){
+    btn.disabled=true;
+    if(clearPick){
+      state.char=null;
+      document.querySelectorAll("#charGrid .char-card").forEach(function(x){x.classList.remove("selected")});
+    }
+    $("chooseHint").textContent=msg;
+    if(typeof roomMsg==="function")roomMsg(msg,false);
+    if(typeof pollRoom==="function")pollRoom();
+    if(typeof renderChars==="function")renderChars();
+    updateStatus();
+  };
+  if(!state.char){
+    blockStart("⛔ You have not locked a character in this room yet — pick an available character above first. One character can be played by only one player.",false);
+    return;
+  }
+  var wantedId=state.char.id, wantedName=state.char.name;
+  btn.disabled=true;
+  $("chooseHint").textContent="Checking with the room that "+wantedName+" is locked to you — and to nobody else…";
+  sb("players?room_id=eq."+room.id+"&select=*").then(function(players){
+    players=players||[];
+    room.players=players;
+    if(typeof renderRoomPlayers==="function")renderRoomPlayers();
+    var mine=null, others=[];
+    players.forEach(function(pl){
+      if(room.playerId&&pl.id===room.playerId)mine=pl;
+      else if(pl.character_id===wantedId)others.push(pl);
+    });
+    if(others.length){
+      var who=others.map(function(pl){return pl.display_name||"another player";}).join(", ");
+      blockStart("⛔ "+wantedName+" is already taken by "+who+" in this room — two players cannot play the same character, so the game cannot start. Pick a different, available character.",true);
+      return;
+    }
+    if(!mine||mine.character_id!==wantedId){
+      blockStart("⛔ You have not locked "+wantedName+" in this room yet — pick an available character above to lock it in before starting. One character, one player.",true);
+      return;
+    }
+    btn.disabled=false;
+    $("chooseHint").textContent="✓ "+wantedName+" is locked to you in this room. Next: introductions.";
+    renderIntro(); setStep("intro");
+  }).catch(function(e){
+    /* Unverified is not allowed to start: keep the pick, offer a retry. */
+    btn.disabled=false;
+    var msg="⛔ Could not check character locks with the room ("+(e&&e.message?e.message:"connection failed")+"), so the game cannot start yet. Tap the start button again to retry the check.";
+    $("chooseHint").textContent=msg;
+    if(typeof roomMsg==="function")roomMsg(msg,false);
+  });
+});
 $("backChooseFromIntroBtn").addEventListener("click",function(){ setStep("choose"); });
 $("introDoneBtn").addEventListener("click",function(){ state.introDone=true; $("introDoneBtn").disabled=true; $("toScriptFromIntroBtn").disabled=false; $("introHint").textContent="Introduced. Now your private background — keep the next screen to yourself."; });
 $("toScriptFromIntroBtn").addEventListener("click",function(){ renderScript(); setStep("script"); });
@@ -1110,11 +1165,21 @@ function sbPatchRoom(fields){
 function newRoomCode(){ return "HARROW-"+Math.floor(1000+Math.random()*9000); }
 function charName(id){ for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i].name; return id; }
 function enterRoomUI(){
+  /* Any character picked locally before entering this room was never locked
+     in the room, so it must not carry in: clear it and keep Start disabled
+     until a character is successfully claimed in THIS room. This is what
+     stops two devices starting as the same character. */
+  state.char=null; room.playerId=null; room.players=[]; room.takenSig="";
+  document.querySelectorAll("#charGrid .char-card").forEach(function(x){x.classList.remove("selected")});
+  $("toScriptBtn").disabled=true;
+  $("chooseHint").textContent="You are in a room — pick an available character below to lock it in. One character, one player: once you lock yours, nobody else can take it.";
+  updateStatus();
   $("roomLobby").style.display="none"; $("roomActive").style.display="block";
   var rn=$("roomNameInput"); if(rn&&!rn.value)rn.value=$("playerNameInput").value||"";
   $("roomCodeLabel").textContent=room.code;
   $("roomRoleLabel").textContent=room.isHost?"You are the host — your Next-round button advances everyone.":"You are a guest — the host advances rounds for the room.";
   renderRoomPlayers();
+  renderChars();
 }
 function renderRoomPlayers(){
   var ul=$("roomPlayers"); if(!ul)return; var html="";
@@ -1184,7 +1249,22 @@ function claimCharacter(charId,el){
         if(rows&&rows.length){ room.playerId=rows[0].id; if(room.isHost)sbPatchRoom({host_player_id:room.playerId}); finish(); return; }
         /* Some connection paths return no body on a 201 — read the seat back. */
         sb("players?room_id=eq."+room.id+"&character_id=eq."+encodeURIComponent(charId)+"&select=*").then(function(back){
-          if(back&&back.length){ room.playerId=back[0].id; if(room.isHost)sbPatchRoom({host_player_id:room.playerId}); }
+          if(back&&back.length){
+            /* Only adopt the read-back seat if it is actually mine. If it
+               belongs to someone else, that player holds this character:
+               treat it as taken and do not start as them. */
+            if(back[0].display_name!==name){
+              state.char=null;
+              document.querySelectorAll("#charGrid .char-card").forEach(function(x){x.classList.remove("selected")});
+              $("toScriptBtn").disabled=true;
+              var takenMsg="⛔ That character is already taken by "+(back[0].display_name||"another player")+" — two players cannot play the same character. Pick a different, available one.";
+              $("chooseHint").textContent=takenMsg;
+              roomMsg(takenMsg,false);
+              pollRoom(); renderChars(); updateStatus();
+              return;
+            }
+            room.playerId=back[0].id; if(room.isHost)sbPatchRoom({host_player_id:room.playerId});
+          }
           finish();
         }).catch(function(){ finish(); });
       })
