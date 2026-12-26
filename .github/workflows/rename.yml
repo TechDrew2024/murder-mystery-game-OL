@@ -1,0 +1,15 @@
+name: rename
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git mv "index (1).html" index.html
+          git config user.name TechDrew2024
+          git config user.email TechDrew2024@users.noreply.github.com
+          git commit -m "Rename index (1).html to index.html"
+          git push
