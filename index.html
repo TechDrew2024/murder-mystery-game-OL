@@ -947,11 +947,10 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
       </div>
       <div class="steps" id="pSteps">
         <span class="step active" data-pstep="choose">1 · Choose role</span>
-        <span class="step" data-pstep="act1">2 · Act One script</span>
-        <span class="step" data-pstep="intro">3 · Introductions</span>
-        <span class="step" data-pstep="stage">4 · Acts &amp; clues</span>
-        <span class="step" data-pstep="vote">5 · Final vote</span>
-        <span class="step" data-pstep="reveal">6 · The truth</span>
+        <span class="step" data-pstep="act1">2 · Act One — script, introductions &amp; clues</span>
+        <span class="step" data-pstep="stage">3 · Acts &amp; clues</span>
+        <span class="step" data-pstep="vote">4 · Final vote</span>
+        <span class="step" data-pstep="reveal">5 · The truth</span>
       </div>
       <div class="progress"><i id="pProgressBar"></i></div>
     </div>
@@ -1004,15 +1003,8 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
         <div class="toolbar"><span class="muted" id="pChooseHint">Tap a portrait above to see their introduction, then confirm below it.</span><button class="btn btn-accent" id="pToIntroBtn" disabled>Read Act One of my script →</button></div>
       </div>
 
-      <!-- INTRODUCTIONS -->
-      <div class="view" id="p-view-intro">
-        <h3 style="font-size:22px">Self-introductions — who woke up?</h3>
-        <p class="muted" style="margin:6px 0 0"><strong>🎙 Narration:</strong> Act One is read. Now, before any clues are handed out, the table introduces itself. Four monsters woke up in the hall; a big grey dog is wandering between you; two party guests are nowhere to be seen. Introduce yourselves <strong>by appearance only</strong>, and share <strong>how you felt about each of the others when you woke up</strong> — warmth, irritation, suspicion, whatever your script gave you. Your names and species are still Act One's first puzzle. The six species cards, the Round One chat logs and the group photo stay sealed until <strong>everyone</strong> has finished introducing themselves; only then does the narration hand them to the table.</p>
-        <div class="intro-grid" id="pIntroGrid"></div>
-        <div class="toolbar"><button class="btn btn-outline" id="pBackChooseBtn">← Back to Act One script</button><div class="left"><span class="muted" id="pIntroHint">Introduce yourself by appearance, and share how you felt about the others on waking.</span><button class="btn btn-outline" id="pIntroDoneBtn">🎃 I've introduced myself</button><button class="btn btn-accent" id="pToStageBtn" disabled>Everyone has introduced themselves — hand out the Act One clues →</button></div></div>
-      </div>
-
-      <!-- STAGE (acts + clues) -->
+      <!-- STAGE (acts + clues; Act One also carries introductions and its
+           clues on this same screen, below the Act One script) -->
       <div class="view" id="p-view-stage">
         <div class="round-tabs" id="pStageTabs"></div>
         <h3 style="font-size:24px" id="pStageTitle"></h3>
@@ -1020,6 +1012,15 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px"><span class="tag tag-now" style="margin:0">Private — only you should read this</span><span class="muted" id="pScriptFor"></span></div>
         <div class="script-box" style="margin-top:12px"><div class="serif party-script" id="pScriptBody" style="font-size:16px"></div></div>
         <div class="stop-gate"><b>✋ Stop reading here</b><p class="muted" style="margin:6px 0 0;font-size:14px" id="pStopNote">Do not read the next act until the table has examined this round's clues and answered its questions.</p></div>
+        <!-- ACT ONE INTRODUCTIONS: same screen, directly under the Act One
+             script; the Act One clues sit right below this box, sealed
+             until everyone has introduced themselves. -->
+        <div id="pAct1IntroBox" style="display:none">
+          <h3 style="font-size:22px;margin-top:24px">Self-introductions — who woke up?</h3>
+          <p class="muted" style="margin:6px 0 0"><strong>🎙 Narration:</strong> Act One is read. Now, before any clues are handed out, the table introduces itself. Four monsters woke up in the hall; a big grey dog is wandering between you; two party guests are nowhere to be seen. Introduce yourselves <strong>by appearance only</strong>, and share <strong>how you felt about each of the others when you woke up</strong> — warmth, irritation, suspicion, whatever your script gave you. Your names and species are still Act One's first puzzle. The Act One clues are right below this box — the six species cards, the Round One chat logs and the group photo — and they stay sealed until <strong>everyone</strong> has finished introducing themselves; only then does the narration hand them to the table.</p>
+          <div class="intro-grid" id="pIntroGrid"></div>
+          <div class="toolbar"><span class="muted" id="pIntroHint">Introduce yourself by appearance, and share how you felt about the others on waking.</span><div class="left"><button class="btn btn-outline" id="pIntroDoneBtn">🎃 I've introduced myself</button><button class="btn btn-accent" id="pToStageBtn" disabled>Everyone has introduced themselves — hand out the Act One clues below ↓</button></div></div>
+        </div>
         <h3 style="font-size:20px;margin-top:22px" id="pClueHead">Clues for this round</h3>
         <div class="clue-grid" id="pClueGrid"></div>
         <div class="mission" id="pQuestionsBox" style="border-color:var(--teal);background:var(--teal-bg)"></div>
@@ -2201,13 +2202,13 @@ function pUpdateStatus(){
   $("pStatusLine").textContent=who+"Clues examined: "+pFoundCount()+" / "+PARTY_CLUES.length;
 }
 function pSetStep(name){
-  /* Act One script and the later acts share the stage view, so the step
-     indicator keys off act1Phase: choose, Act One script, introductions,
-     acts & clues, vote, truth. */
-  var stepKey=name==="stage"?(pState.stage===1&&pState.act1Phase==="script"?"act1":"stage"):name;
-  var order=["choose","act1","intro","stage","vote","reveal"];var idx=order.indexOf(stepKey);
+  /* Act One — script, self-introductions and its clues — is one screen
+     (the stage view), so the step indicator keys off the stage number:
+     choose, Act One, acts & clues, vote, truth. */
+  var stepKey=name==="stage"?(pState.stage===1?"act1":"stage"):name;
+  var order=["choose","act1","stage","vote","reveal"];var idx=order.indexOf(stepKey);
   document.querySelectorAll("#pSteps .step").forEach(function(s,i){s.classList.remove("active","done");if(i<idx)s.classList.add("done");if(i===idx)s.classList.add("active")});
-  ["choose","intro","stage","vote","reveal"].forEach(function(v){$("p-view-"+v).classList.toggle("active",v===name)});
+  ["choose","stage","vote","reveal"].forEach(function(v){$("p-view-"+v).classList.toggle("active",v===name)});
   $("pProgressBar").style.width=(idx/(order.length-1)*100)+"%";
   pUpdateStatus();
   var sec=$("party-play");if(sec)window.scrollTo({top:sec.offsetTop-10,behavior:"smooth"});
@@ -2282,10 +2283,18 @@ function pRenderIntro(){
   html+='<div class="intro-card"><div class="who"><div><h4>The big grey dog</h4><div class="muted" style="font-size:12.5px;font-weight:600">NPC · Not played by anyone</div></div></div><blockquote class="serif">A big grey dog wandering the hall, licking faces and fetching pants. The host of the party, apparently. Just a dog — surely.</blockquote></div>';
   html+='<div class="intro-card"><div class="who"><div><h4>Two missing guests</h4><div class="muted" style="font-size:12.5px;font-weight:600">NPCs · Nowhere to be seen</div></div></div><blockquote class="serif">Six monsters signed up for the party. Four woke up in the hall. The other two are not here — and nobody remembers last night well enough to say where they went.</blockquote></div>';
   $("pIntroGrid").innerHTML=html;
-  pState.introDone=false;
-  $("pIntroDoneBtn").disabled=false;$("pToStageBtn").disabled=true;
-  $("pToStageBtn").textContent=(pRoom.active&&!pRoom.isHost)?"⏳ Waiting for everyone to introduce themselves — the host hands out the clues":"Everyone has introduced themselves — hand out the Act One clues →";
-  $("pIntroHint").textContent="Introduce yourself by appearance, and share how you felt about the others on waking. Clues stay sealed until everyone has introduced themselves.";
+  /* Idempotent: pRenderStage re-renders this box under the Act One script,
+     so button/hint state derives from pState.introDone instead of resetting. */
+  var guest=pRoom.active&&!pRoom.isHost;
+  $("pIntroDoneBtn").disabled=!!pState.introDone;
+  $("pIntroDoneBtn").textContent=pState.introDone?"✓ Introduced":"🎃 I've introduced myself";
+  $("pToStageBtn").disabled=!pState.introDone||guest;
+  $("pToStageBtn").textContent=guest?"⏳ Waiting for everyone to introduce themselves — the host hands out the clues below":"Everyone has introduced themselves — hand out the Act One clues below ↓";
+  $("pIntroHint").textContent=pState.introDone
+    ?(guest?"✓ You've introduced yourself. The Act One clues below stay sealed until everyone has introduced themselves — the host hands them out for the whole room."
+           :pRoom.active?"✓ You've introduced yourself. Once everyone at the table has introduced themselves, hand out the Act One clues below for the room."
+                        :"✓ Introduced. Once everyone has introduced themselves, hand out the Act One clues below.")
+    :"Introduce yourself by appearance, and share how you felt about the others on waking. The Act One clues below stay sealed until everyone has introduced themselves.";
   pFillMediaSlots();
 }
 function pScriptHtml(text){
@@ -2298,29 +2307,38 @@ function pScriptHtml(text){
 }
 function pRenderStage(){
   var st=PARTY_STAGES[pState.stage-1];var c=pState.char;if(!c)return;
-  /* No-DM flow: Act One is script-only first; introductions come next;
-     the Act One clues (species cards, chat logs, group photo) are handed
-     out only after everyone has introduced themselves. */
+  /* No-DM flow, one Act One screen: script first, self-introductions
+     directly below it, and the Act One clues (species cards, chat logs,
+     group photo) right below the introductions — sealed until everyone
+     has introduced themselves, then handed out in place. Once handed
+     out, the introductions box folds away so the clues sit directly
+     under the Act One script. */
   var scriptPhase=pState.stage===1&&pState.act1Phase==="script";
   var tabs="";
   PARTY_STAGES.forEach(function(x){var locked=x.n>pState.unlocked;tabs+='<button type="button" class="round-tab'+(x.n===pState.stage?" active":"")+(locked?" locked":"")+'" data-pstage="'+x.n+'" '+(locked?"disabled":"")+'>'+(locked?"🔒 ":"")+x.tab+'</button>'});
   $("pStageTabs").innerHTML=tabs;
   document.querySelectorAll("[data-pstage]").forEach(function(el){el.addEventListener("click",function(){pState.stage=parseInt(el.getAttribute("data-pstage"),10);pRenderStage()})});
   $("pStageTitle").textContent=st.title;
-  $("pStageIntro").textContent=scriptPhase?"🎙 Narration: read your Act One privately, and stop where it tells you to stop. No clues yet — when everyone has finished Act One, the table introduces itself, and only after all the introductions are the species cards, chat logs and group photo handed out.":st.intro;
+  $("pStageIntro").textContent=scriptPhase?"🎙 Narration: read your Act One privately, and stop where it tells you to stop. Then scroll down on this same screen: self-introductions come next, and the Act One clues — species cards, chat logs and group photo — are right below them, sealed until everyone has introduced themselves.":st.intro;
   $("pScriptFor").textContent="Script for "+c.name+(st.key==="theatre"?" · read your underlined lines aloud":"");
   $("pScriptBody").innerHTML=pScriptHtml(PARTY_SCRIPTS[c.key][st.key]||"");
-  $("pStopNote").textContent=scriptPhase?"Stop here. Next come self-introductions — by appearance, plus how you felt about the others when you woke up. The Act One clues stay sealed until everyone has introduced themselves.":pState.stage<5?"Do not read the next act until the table has examined this round's clues, discussed its questions, and checked the answers.":"This is the end of your script. Discuss the six final questions, check the answers, then vote on both rooms.";
+  $("pStopNote").textContent=scriptPhase?"Stop here and scroll down: self-introductions are next — by appearance, plus how you felt about the others when you woke up. The Act One clues below them stay sealed until everyone has introduced themselves.":pState.stage<5?"Do not read the next act until the table has examined this round's clues, discussed its questions, and checked the answers.":"This is the end of your script. Discuss the six final questions, check the answers, then vote on both rooms.";
   var clues=PARTY_CLUES.filter(function(cl){return cl.stage===pState.stage});
-  $("pClueHead").textContent=clues.length?(pState.stage===1?"Handed out now — after introductions: species cards, chat logs & group photo":"Clues for this round"):"No new clue cards this round";
-  $("pClueHead").style.display=scriptPhase?"none":"";$("pClueGrid").style.display=scriptPhase?"none":"";$("pQuestionsBox").style.display=scriptPhase?"none":"";
+  $("pAct1IntroBox").style.display=scriptPhase?"block":"none";
+  if(scriptPhase)pRenderIntro();
+  $("pClueHead").textContent=scriptPhase?"Act One clues — sealed until introductions are done":clues.length?(pState.stage===1?"Act One clues — handed out after introductions: species cards, chat logs & group photo":"Clues for this round"):"No new clue cards this round";
+  $("pClueHead").style.display="";$("pClueGrid").style.display="";$("pQuestionsBox").style.display=scriptPhase?"none":"";
   var html="";
   clues.forEach(function(cl){
-    var f=pState.found[cl.id];
-    html+='<div class="clue clue-wide'+(f?" found":"")+'">'+(f?pMediaSlot(cl.id):'<div class="media-slot" role="img" aria-label="Sealed clue"><div class="ms-kind">🔒 Sealed evidence</div><div class="ms-label">Undiscovered clue</div><div class="ms-file">Examine it to open this card</div></div>')
+    /* During Act One's script/introductions phase the clues are visible
+       below the script but sealed: title only, no examine, no content —
+       even if a synced room somehow marked one found already. */
+    var f=!scriptPhase&&pState.found[cl.id];
+    html+='<div class="clue clue-wide'+(f?" found":"")+'">'+(f?pMediaSlot(cl.id):'<div class="media-slot" role="img" aria-label="Sealed clue"><div class="ms-kind">🔒 Sealed evidence</div><div class="ms-label">'+(scriptPhase?esc(cl.t):"Undiscovered clue")+'</div><div class="ms-file">'+(scriptPhase?"Handed out after introductions":"Examine it to open this card")+'</div></div>')
       +'<div style="display:flex;justify-content:space-between;gap:8px;margin-top:10px"><span class="loc">'+esc(cl.loc)+'</span><span class="clue-tag">'+esc(cl.tag)+'</span></div>'
-      +'<h4>'+(f?esc(cl.t):"Undiscovered clue")+'</h4>'
+      +'<h4>'+(f||scriptPhase?esc(cl.t):"Undiscovered clue")+'</h4>'
       +(f?'<p>'+esc(cl.d)+'</p><div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--teal)">✓ Added to the table\'s evidence</div>'
+         :scriptPhase?'<p class="clue-locked-note">Sealed — handed out here, below the Act One script, once everyone has introduced themselves.</p>'
          :'<p class="clue-locked-note">Sealed until the table examines it together.</p><button type="button" class="btn btn-outline btn-sm" data-pclue="'+cl.id+'" style="margin-top:10px">🔍 Examine</button>')
       +'</div>';
   });
@@ -2337,8 +2355,9 @@ function pRenderStage(){
   var discussed=!!pState.discussed[pState.stage];
   $("pDiscussedBtn").disabled=discussed;
   $("pDiscussedBtn").textContent=discussed?"✓ Round discussed":"💬 We've discussed this round";
-  $("pPrevStageBtn").disabled=scriptPhase;
-  $("pPrevStageBtn").textContent=(pState.stage===1&&!scriptPhase)?"← Introductions":"← Previous act";
+  $("pPrevStageBtn").disabled=false;
+  $("pPrevStageBtn").style.display=scriptPhase?"none":"";
+  $("pPrevStageBtn").textContent=pState.stage===1?"↑ Act One script":"← Previous act";
   $("pDiscussedBtn").style.display=scriptPhase?"none":"";$("pCheckAnswersBtn").style.display=scriptPhase?"none":"";
   var next=$("pNextStageBtn");
   var ready=foundHere>=clues.length&&discussed;
@@ -2357,9 +2376,10 @@ function pRenderStage(){
   var checkBtn=$("pCheckAnswersBtn");
   checkBtn.disabled=scriptPhase||!ready||answersSeen||(pRoom.active&&!pRoom.isHost);
   checkBtn.textContent=answersSeen?"✓ Answers checked":(pRoom.active&&!pRoom.isHost)?"✅ Answers — host reveals them":"✅ Check the answers";
-  next.disabled=scriptPhase?false:!(ready&&answersSeen);
-  next.textContent=scriptPhase?"I've finished Act One — to self-introductions →":pState.stage<5?("Next act — "+PARTY_STAGES[pState.stage].tab+" →"):"Finish Act Four — to the final vote →";
-  $("pStageStatus").textContent=scriptPhase?"Act One script only — no clues yet. Introductions come next; clues are handed out after everyone has introduced themselves.":st.tab+": "+foundHere+" / "+clues.length+" clues examined · Discussion: "+(discussed?"✓ done":"still open")+" · Answers: "+(answersSeen?"✓ checked":ready?"ready to check":"locked")+(ready&&answersSeen?" — round complete.":ready?" — check the answers before moving on.":" — examine every clue and discuss the questions to continue.");
+  next.disabled=!(ready&&answersSeen);
+  next.style.display=scriptPhase?"none":"";
+  next.textContent=pState.stage<5?("Next act — "+PARTY_STAGES[pState.stage].tab+" →"):"Finish Act Four — to the final vote →";
+  $("pStageStatus").textContent=scriptPhase?"Act One: read the script above, scroll down to introduce yourselves, and the sealed Act One clues below the introductions unlock when they are handed out.":st.tab+": "+foundHere+" / "+clues.length+" clues examined · Discussion: "+(discussed?"✓ done":"still open")+" · Answers: "+(answersSeen?"✓ checked":ready?"ready to check":"locked")+(ready&&answersSeen?" — round complete.":ready?" — check the answers before moving on.":" — examine every clue and discuss the questions to continue.");
   if(pRoom.active&&!pRoom.isHost&&!scriptPhase){
     next.disabled=true;
     next.textContent=(ready&&answersSeen)?"⏳ Waiting for the host to advance the room…":next.textContent+" · then wait for the host";
@@ -2512,11 +2532,13 @@ function pPollRoom(){
 function pFollowRoom(r){
   if($("p-view-vote").classList.contains("active")&&r.status==="revealed"){pRenderReveal();pSetStep("reveal");return}
   if(pRoom.isHost||!pState.char)return;
-  if(r.status==="voting"&&($("p-view-stage").classList.contains("active")||$("p-view-intro").classList.contains("active"))){for(var vi=1;vi<=5;vi++)pState.answersSeen[vi]=true;pRenderVote();pSetStep("vote");pRoomMsg("The host opened the final vote.");return}
-  if(r.status==="act1_clues"&&($("p-view-intro").classList.contains("active")||($("p-view-stage").classList.contains("active")&&pState.act1Phase==="script"))){
+  if(r.status==="voting"&&$("p-view-stage").classList.contains("active")){for(var vi=1;vi<=5;vi++)pState.answersSeen[vi]=true;pRenderVote();pSetStep("vote");pRoomMsg("The host opened the final vote.");return}
+  if(r.status==="act1_clues"&&$("p-view-stage").classList.contains("active")&&pState.act1Phase==="script"){
+    /* Same Act One screen: clues unlock in place below the script. */
     pState.stage=1;pState.act1Phase="clues";if(pState.unlocked<1)pState.unlocked=1;
-    pRenderStage();pSetStep("stage");
-    pRoomMsg("🎙 Narration: introductions are done — the Act One clues are handed out: species cards, chat logs and the group photo.");
+    pRenderStage();
+    var ch=$("pClueHead");if(ch)window.scrollTo({top:ch.offsetTop-10,behavior:"smooth"});
+    pRoomMsg("🎙 Narration: introductions are done — the Act One clues below your script are handed out: species cards, chat logs and the group photo.");
     return;
   }
   if(r.status&&r.status.indexOf("answers_")===0&&$("p-view-stage").classList.contains("active")){
@@ -2598,16 +2620,15 @@ $("pToIntroBtn").addEventListener("click",function(){
     $("pChooseHint").textContent=msg;pRoomMsg(msg,false);
   });
 });
-$("pBackChooseBtn").addEventListener("click",function(){pState.stage=1;pState.act1Phase="script";pRenderStage();pSetStep("stage")});
 $("pIntroDoneBtn").addEventListener("click",function(){
-  pState.introDone=true;$("pIntroDoneBtn").disabled=true;
-  if(pRoom.active&&!pRoom.isHost){$("pIntroHint").textContent="✓ You've introduced yourself. The Act One clues stay sealed until everyone has introduced themselves — the host hands them out for the whole room.";return}
-  $("pToStageBtn").disabled=false;
-  $("pIntroHint").textContent=pRoom.active?"✓ You've introduced yourself. Once everyone at the table has introduced themselves, hand out the Act One clues for the room.":"✓ Introduced. Once everyone has introduced themselves, hand out the Act One clues.";
+  pState.introDone=true;pRenderIntro();
 });
 $("pToStageBtn").addEventListener("click",function(){
+  /* Hand out in place: same Act One screen, clues unlock below the script
+     and the introductions box folds away. */
   pState.stage=1;pState.act1Phase="clues";if(pState.unlocked<1)pState.unlocked=1;
-  pRenderStage();pSetStep("stage");
+  pRenderStage();
+  var ch=$("pClueHead");if(ch)window.scrollTo({top:ch.offsetTop-10,behavior:"smooth"});
   if(pRoom.active&&pRoom.isHost)pPatchRoom({current_round:1,status:"act1_clues"});
 });
 $("pDiscussedBtn").addEventListener("click",function(){pState.discussed[pState.stage]=true;pRenderStage()});
@@ -2617,9 +2638,12 @@ $("pCheckAnswersBtn").addEventListener("click",function(){
   var box=$("pAnswersBox");if(box)window.scrollTo({top:box.offsetTop-10,behavior:"smooth"});
   if(pRoom.active&&pRoom.isHost)pPatchRoom({current_round:pState.stage,status:"answers_"+pState.stage});
 });
-$("pPrevStageBtn").addEventListener("click",function(){if(pState.stage===1&&pState.act1Phase==="clues"){pRenderIntro();pSetStep("intro")}else if(pState.stage>1){pState.stage--;pRenderStage();pSetStep("stage")}});
+$("pPrevStageBtn").addEventListener("click",function(){
+  if(pState.stage===1){var sbx=document.querySelector("#p-view-stage .script-box");if(sbx)window.scrollTo({top:sbx.offsetTop-10,behavior:"smooth"});return}
+  pState.stage--;pRenderStage();pSetStep("stage");
+});
 $("pNextStageBtn").addEventListener("click",function(){
-  if(pState.stage===1&&pState.act1Phase==="script"){pRenderIntro();pSetStep("intro");return}
+  if(pState.stage===1&&pState.act1Phase==="script"){var ib=$("pAct1IntroBox");if(ib)window.scrollTo({top:ib.offsetTop-10,behavior:"smooth"});return}
   if(pState.stage<5){
     pState.stage++;if(pState.unlocked<pState.stage)pState.unlocked=pState.stage;
     pRenderStage();var sec=$("party-play");if(sec)window.scrollTo({top:sec.offsetTop-10,behavior:"smooth"});
