@@ -140,21 +140,19 @@ section{padding:34px 0}
 .room-panel h4{margin:0 0 4px;font-size:18px;font-family:"Playfair Display",serif}
 .room-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .room-row .field{flex:1 1 160px}
-.room-code{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.08em;background:var(--surface);border:1px dashed var(--teal);border-radius:10px;padding:6px 12px;display:inline-block}
-.room-players{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
-.room-players li{padding:6px 0;border-bottom:1px solid var(--line)}
-.room-players li:last-child{border-bottom:0}
-.lobby-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
-.lobby-head h5{margin:0;font-size:16px;font-family:"Playfair Display",serif}
-.open-rooms{display:grid;gap:10px;margin-top:10px}
-.open-room{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.open-room .or-code{font-family:ui-monospace,Menlo,monospace;font-weight:700;font-size:17px;letter-spacing:.06em}
-.open-room .or-meta{font-size:13px;color:var(--muted)}
-.or-status{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--gold-bg);color:var(--gold);margin-left:8px;vertical-align:2px}
-.or-status.live{background:var(--teal-bg);color:var(--teal)}
-.create-room-card{margin-top:16px;border:1.5px dashed var(--teal);border-radius:12px;padding:14px 16px;background:var(--surface)}
-.create-room-card h5{margin:0 0 4px;font-size:16px;font-family:"Playfair Display",serif}
-.create-room-card p{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.room-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.room-choice{border:1.5px dashed var(--teal);border-radius:12px;padding:16px;background:var(--surface);display:flex;flex-direction:column;align-items:flex-start}
+.room-choice h5{margin:0 0 4px;font-size:17px;font-family:"Playfair Display",serif}
+.room-choice p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.room-choice .field{width:100%;box-sizing:border-box}
+.join-code-field{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:700;letter-spacing:.12em;text-align:center;text-transform:uppercase;padding:13px 12px;margin-bottom:10px}
+.room-code-box{text-align:center;background:var(--surface);border:1.5px dashed var(--teal);border-radius:12px;padding:16px 14px;margin-top:12px}
+.room-code-box .rc-label{display:block;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.room-code{display:block;font-family:ui-monospace,Menlo,monospace;font-size:clamp(34px,8vw,52px);line-height:1.15;font-weight:800;letter-spacing:.1em;margin:6px 0 10px;overflow-wrap:anywhere}
+.name-step{margin-top:14px}
+.name-step label{display:block;font-size:14px;margin-bottom:6px}
+.name-step .field{width:100%;box-sizing:border-box;font-size:16px;padding:12px}
+@media(max-width:620px){.room-choices{grid-template-columns:1fr}}
 .char-img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 12%;border-radius:9px;margin-bottom:12px;background:var(--surface2)}
 .script-head{display:flex;gap:16px;align-items:flex-start}
 .script-portrait{width:132px;height:132px;flex:none;object-fit:cover;object-position:center top;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
@@ -690,10 +688,10 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
   <div class="section-head"><h2>Play it anywhere, right now</h2><p>Share this page's link with your friends — anyone who opens it gets the full case. You can now also play in <strong>one synced room</strong>: one player creates a room and shares its code, everyone joins on their own device, and the room is shared — a character picked by one player is locked for everyone else, and rounds, clues and votes move together.</p></div>
   <div class="grid3">
     <div class="card"><span class="tag tag-now">Works today · Same room</span><h3>Pass &amp; play on one screen</h3><p>Gather around one phone, tablet or laptop. Each player privately reads their own script when the device reaches them, then you investigate, argue and vote together out loud. The classic script-murder table, on one screen.</p></div>
-    <div class="card"><span class="tag tag-now">Works today · Remote</span><h3>One synced room, every device</h3><p>Open the Play together panel below: the host creates a new room, and it appears in the open-rooms list for this case. Everyone else just taps Join on that room from their own device — no codes to type. Character picks lock across the room the moment they're made, the host advances rounds for everyone, and clues and votes are shared. Use any voice call alongside for the talking.</p></div>
+    <div class="card"><span class="tag tag-now">Works today · Remote</span><h3>One synced room, every device</h3><p>Open the Play together panel below: the host creates a room and gets a room code (like HARROW-4821) to share. Everyone else opens this case, taps Join with a room code and types that code — no account, no sign-up. Inside the room each player gives themselves a temporary name, then picks a character. Character picks lock across the room the moment they're made, the host advances rounds for everyone, and clues and votes are shared. Use any voice call alongside for the talking.</p></div>
     <div class="card"><span class="tag tag-now">Works today · Solo</span><h3>Test the case alone</h3><p>Pick any character — even the killer — read their script, work through all 18 clues and vote. Perfect for checking the story logic before you host a full group.</p></div>
   </div>
-  <div class="note" style="margin-top:14px"><strong>How sync works:</strong> room state lives in the host's Supabase project (rooms, players, clues found, votes). Open the <strong>Play together</strong> panel below and you'll see every open room for this case — join one with a tap, or create a new room and you're the host. Creating a room creates it in Supabase automatically, and when the last player leaves, the room is deleted from Supabase automatically. No keys, no settings, no codes to type unless you want to. Solo and pass-and-play above need no room. One honest limit: your private script is still delivered with the page, so synced rooms are for trusted friends, exactly like passing scripts around a table.</div>
+  <div class="note" style="margin-top:14px"><strong>How sync works:</strong> room state lives in the host's Supabase project (rooms, players, clues found, votes). In the <strong>Play together</strong> panel below, one player creates a room and shares its room code; friends join by typing that code — rooms are never listed publicly, so only people who know the code can get in. No account and no keys: after joining, each player just types a temporary name for this game. When the last player leaves, the room is deleted automatically. Solo and pass-and-play above need no room. One honest limit: your private script is still delivered with the page, so synced rooms are for trusted friends, exactly like passing scripts around a table.</div>
 </section>
 
 <section id="play" style="padding-top:6px">
@@ -723,33 +721,37 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
         <p class="muted" style="margin:6px 0 0">In a group game, each friend picks a different character. Read only your own script in the next step — that's the whole game. If you're hosting, assign roles first, then let each player read privately. <strong>Tap a portrait strip</strong> to read that guest's introduction in the bar below it, then confirm your character there.</p>
         <div class="room-panel" id="roomPanel">
           <h4>🌐 Play together — rooms for this case</h4>
-          <p class="muted" style="margin:0;font-size:14px">Playing <strong>The Last Toast at Harrow House</strong> with friends on their own devices? Pick your name, then <strong>join an open room below</strong> — or <strong>create a new room</strong> and host it. Character picks lock for the whole room — <strong>one character, one player</strong> — and when you tap start the page checks the room again: if two players somehow hold the same character, the game will not start until one of them picks a different one. The host advances rounds, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
-          <p class="muted" style="font-size:13.5px;margin:8px 0 0">No setup, no keys to paste. Tap <strong>Create a new room</strong> and the room is created in the host's Supabase automatically — or join one from the list. When the last player leaves a room, it is deleted automatically. <strong>Leaving releases your character:</strong> if you leave the room — or simply close the window — your seat is freed and that character becomes selectable again for everyone else. Rejoining afterwards is a fresh choice: pick any character that is still available.</p>
+          <p class="muted" style="margin:0;font-size:14px">Playing <strong>The Last Toast at Harrow House</strong> with friends on their own devices? One of you <strong>creates a room</strong> and shares its room code; everyone else <strong>joins by typing that code</strong> — like Kahoot, no account and no sign-up. Character picks lock for the whole room — <strong>one character, one player</strong> — and when you tap start the page checks the room again: if two players somehow hold the same character, the game will not start until one of them picks a different one. The host advances rounds, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
+          <p class="muted" style="font-size:13.5px;margin:8px 0 0">Rooms are never listed publicly — only people who know the code can join. Once you're in, give yourself a <strong>temporary name</strong> for this game, then pick your character; your name is shown next to your character for the whole room. When the last player leaves a room, it is deleted automatically. <strong>Leaving releases your character:</strong> if you leave the room — or simply close the window — your seat is freed and that character becomes selectable again for everyone else. Rejoining afterwards is a fresh choice: pick any character that is still available.</p>
           <div id="roomLobby">
-            <div class="room-row">
-              <input class="field" id="playerNameInput" type="text" maxlength="30" placeholder="Your name (shown to the room)">
-            </div>
-            <div class="lobby-head">
-              <h5>Open rooms — The Last Toast at Harrow House</h5>
-              <button type="button" class="btn btn-outline btn-sm" id="refreshRoomsBtn">↻ Refresh list</button>
-            </div>
-            <div class="open-rooms" id="openRoomsList"></div>
-            <p class="muted" id="openRoomsEmpty" style="font-size:13.5px;margin:8px 0 0;display:none">No open rooms for this case right now. Create the first one below — you'll be the host.</p>
-            <div class="create-room-card">
-              <h5>＋ Create a new room</h5>
-              <p>Start a fresh Harrow House room for your group. You become the host: your Next-round button advances the game for everyone, and your room appears in the list above for your friends to join.</p>
-              <button type="button" class="btn btn-accent btn-sm" id="createRoomBtn">＋ Create a new room (I'm the host)</button>
-              <p id="createRoomMsg" role="status" aria-live="polite" style="font-size:13.5px;font-weight:600;margin:10px 0 0"></p>
-            </div>
-            <div class="lobby-head"><h5>Have a room code instead?</h5></div>
-            <div class="room-row">
-              <input class="field" id="joinCodeInput" type="text" maxlength="12" placeholder="Room code, e.g. HARROW-4821" style="text-transform:uppercase">
-              <button type="button" class="btn btn-outline btn-sm" id="joinRoomBtn">Join with code →</button>
+            <div class="room-choices">
+              <div class="room-choice">
+                <h5>＋ Create a room</h5>
+                <p>Start a fresh Harrow House room for your group. You become the host: you get a big room code to share with your friends, and your Next-round button advances the game for everyone.</p>
+                <button type="button" class="btn btn-accent" id="createRoomBtn">＋ Create room (I'm the host)</button>
+                <p id="createRoomMsg" role="status" aria-live="polite" style="font-size:13.5px;font-weight:600;margin:10px 0 0"></p>
+              </div>
+              <div class="room-choice">
+                <h5>🔑 Join with a room code</h5>
+                <p>Ask your host for the room code, then type it here. No account needed — you'll pick a temporary name once you're inside.</p>
+                <input class="field join-code-field" id="joinCodeInput" type="text" maxlength="12" placeholder="HARROW-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+                <button type="button" class="btn btn-accent" id="joinRoomBtn">Join room →</button>
+                <p style="margin:10px 0 0">Just the numbers work too — <strong>4821</strong> joins HARROW-4821.</p>
+              </div>
             </div>
           </div>
           <div id="roomActive" style="display:none">
-            <div class="room-row"><span class="muted" style="font-size:13.5px;font-weight:700">ROOM CODE — share it with your friends:</span><span class="room-code" id="roomCodeLabel"></span><span class="muted" id="roomRoleLabel" style="font-size:13.5px"></span></div>
-            <div class="room-row"><input class="field" id="roomNameInput" type="text" maxlength="30" placeholder="Your name — needed before you pick a character"></div>
+            <div class="room-code-box">
+              <span class="rc-label">Room code — share it with your friends</span>
+              <span class="room-code" id="roomCodeLabel"></span>
+              <button type="button" class="btn btn-outline btn-sm" id="copyRoomCodeBtn">⧉ Copy room code</button>
+              <div class="muted" id="roomRoleLabel" style="font-size:13.5px;margin-top:10px"></div>
+            </div>
+            <div class="name-step">
+              <label for="roomNameInput"><strong>Step 1 · Your temporary name</strong> <span class="muted">— just for this game, no account. It's shown next to your character so friends know who is who.</span></label>
+              <input class="field" id="roomNameInput" type="text" maxlength="30" placeholder="e.g. Andrew" autocomplete="nickname">
+            </div>
+            <p class="muted" style="font-size:14px;margin:12px 0 0"><strong>Step 2 · Pick your character</strong> from the portraits below — taken ones are locked for the whole room.</p>
             <ul class="room-players" id="roomPlayers"></ul>
             <div class="room-row" style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" id="leaveRoomBtn">← Leave this room</button><span class="muted" style="font-size:12.5px">Leaving releases your character — the seat becomes selectable again for others, and rejoining afterwards is a fresh choice. Closing the window releases it too. If you are the last player in here, leaving deletes the room.</span></div>
           </div>
@@ -876,7 +878,7 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
 </section>
 
 <section id="online">
-  <div class="section-head"><h2>The online edition: synced rooms are live</h2><p>Same case, same page — now with one shared room instead of six independent screens. Rooms, character locks, round advances, shared clues and votes run through Supabase, set up from the room panel at the top of the case. Voice and accounts are still to come.</p></div>
+  <div class="section-head"><h2>The online edition: synced rooms are live</h2><p>Same case, same page — now with one shared room instead of six independent screens. Rooms, character locks, round advances, shared clues and votes run through Supabase, set up from the room panel at the top of the case. Voice is still to come — joining needs no account, just a room code and a temporary name.</p></div>
   <div class="arch" aria-label="Online architecture diagram">
     <div class="arch-box"><b>📱 Players' browsers</b><span>This page, upgraded — create room, enter code, your private script loads only for you</span></div><div class="arch-arrow">→</div>
     <div class="arch-box"><b>⚡ Supabase Realtime</b><span>Room state, round unlocks, clue reveals &amp; votes sync to everyone the moment they happen · Postgres stores it</span></div><div class="arch-arrow">→</div>
@@ -884,7 +886,7 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
   </div>
   <div class="grid2" style="margin-top:14px">
     <div class="card"><span class="tag tag-now">Live now · Rooms &amp; sync</span><h3>One room, one truth</h3><p>Host creates a room and shares its code. Supabase holds the single source of truth: who has which character (a database rule makes a second pick of the same character fail), which round is open, which clues the room has found, and every vote. Still to harden: private scripts are delivered with the page in this friends edition, so play with people you trust.</p></div>
-    <div class="card"><span class="tag tag-next">Phase 3 · Voice &amp; accounts</span><h3>Talk inside the room</h3><p>Email / Apple / Google sign-in, in-room voice via LiveKit or Agora, private chats, a report &amp; block button (required for any public voice product), and reconnection — drop your connection, rejoin the same room in the same role.</p></div>
+    <div class="card"><span class="tag tag-next">Phase 3 · Voice</span><h3>Talk inside the room</h3><p>No accounts by design: the host shares a room code, friends type it in and pick a temporary name for the game. Still to come: in-room voice via LiveKit or Agora, private chats, and a report &amp; block button (required for any public voice product).</p></div>
     <div class="card"><span class="tag tag-next">Phase 4 · The library</span><h3>More cases, same engine</h3><p>The case on this page is data, not hard-coded screens: characters, clues and rounds are structured records. The next case — a modern office murder, per the MVP plan — drops into the same engine without rebuilding the game.</p></div>
     <div class="card"><span class="tag tag-next">Deliberately later</span><h3>Not in the online MVP</h3><p>Stranger matchmaking, a script store, payments, rankings and a live DM mode stay out until friends-only rooms prove people finish a full case together. That was the MVP rule from the start — finish rate first, features second.</p></div>
   </div>
@@ -929,7 +931,7 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
   <div class="section-head"><h2>How this case runs</h2><p>The same system as Harrow House, tuned to this script's own flow: there is <strong>no DM player</strong> in this web edition — every DM part is read as <strong>narration （旁白）</strong>. Pick one of the <strong>four</strong> characters and read Act One of your private script first; only then do you introduce yourselves, and only after everyone has introduced themselves are the Act One clues handed out — the six species cards, the first chat logs and the group photo. Each later act keeps the same rhythm: read, receive clues, discuss the questions, check the answers, then read on. After Act Four, the table votes on both locked rooms and the truth is revealed.</p></div>
   <div class="grid3">
     <div class="card"><span class="tag tag-now">Works today · Same room</span><h3>Pass &amp; play on one screen</h3><p>Four friends, one device. Each player privately reads their own act when the device reaches them; clue cards and questions are shared with the whole table, exactly like cards on a real table.</p></div>
-    <div class="card"><span class="tag tag-now">Works today · Remote</span><h3>One synced room, every device</h3><p>Open the Play together panel below: the host creates a Party room and it appears in this case's open-rooms list. Friends tap Join, character picks lock across the room — <strong>one character, one player</strong> — the host advances acts for everyone, and clues and votes are shared. Use any voice call alongside for the talking.</p></div>
+    <div class="card"><span class="tag tag-now">Works today · Remote</span><h3>One synced room, every device</h3><p>Open the Play together panel below: the host creates a Party room and gets a room code (like PARTY-4821) to share. Friends open this case, type that code to join — no account, no sign-up — give themselves a temporary name, then pick a monster, character picks lock across the room — <strong>one character, one player</strong> — the host advances acts for everyone, and clues and votes are shared. Use any voice call alongside for the talking.</p></div>
     <div class="card"><span class="tag tag-now">Works today · Solo</span><h3>Test the flow alone</h3><p>Pick any of the four, read every act, examine every clue card and vote on both rooms. Built for checking that the whole system flow works end to end.</p></div>
   </div>
   <div class="note" style="margin-top:14px"><strong>About the art &amp; cards:</strong> the four character portraits are photorealistic versions of the original cartoon cast, in the same sinister hall. The species cards carry simple doodle art over the full English card text, and the clue cards and chat logs are styled text cards, handed out at the moments this no-DM edition deals them — the six species cards, Round One chat logs and group photo only after the Act One script <em>and</em> everyone's self-introductions, the two locked-room case files in Act Three, and the final chat log with the Double's species card in Act Four. Examine a clue card to open it.</div>
@@ -962,28 +964,37 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
         <p class="muted" style="margin:6px 0 0">Four players, four scripts. Each friend picks a different character — by appearance only — and reads only their own script, act by act. No species cards yet: the six species cards, the Round One chat logs and the group photo are handed out only after everyone has read Act One <em>and</em> introduced themselves. The two missing party guests are NPCs — nobody plays them. <strong>Tap a portrait strip</strong> to read that character's introduction in the bar below it, then confirm your character there.</p>
         <div class="room-panel" id="pRoomPanel">
           <h4>🌐 Play together — rooms for this case</h4>
-          <p class="muted" style="margin:0;font-size:14px">Playing <strong>Don't Commit Murder at the Party</strong> with friends on their own devices? Pick your name, then <strong>join an open room below</strong> — or <strong>create a new room</strong> and host it. Character picks lock for the whole room — <strong>one character, one player</strong> — and when you tap start the page checks the room again: if two players somehow hold the same character, the game will not start until one of them picks a different one. The host advances acts, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
-          <p class="muted" style="font-size:13.5px;margin:8px 0 0"><strong>Leaving releases your character:</strong> if you leave the room — or simply close the window — your seat is freed and that character becomes selectable again for everyone else. Rejoining afterwards is a fresh choice: pick any character that is still available.</p>
+          <p class="muted" style="margin:0;font-size:14px">Playing <strong>Don't Commit Murder at the Party</strong> with friends on their own devices? One of you <strong>creates a room</strong> and shares its room code; everyone else <strong>joins by typing that code</strong> — like Kahoot, no account and no sign-up. Character picks lock for the whole room — <strong>one character, one player</strong> — and when you tap start the page checks the room again: if two players somehow hold the same character, the game will not start until one of them picks a different one. The host advances acts, clues and voting for everyone. Playing solo or pass-and-play? Just pick a character below and ignore this panel.</p>
+          <p class="muted" style="font-size:13.5px;margin:8px 0 0">Rooms are never listed publicly — only people who know the code can join. Once you're in, give yourself a <strong>temporary name</strong> for this game, then pick your monster; your name is shown next to your character for the whole room. <strong>Leaving releases your character:</strong> if you leave the room — or simply close the window — your seat is freed and that character becomes selectable again for everyone else. Rejoining afterwards is a fresh choice: pick any character that is still available.</p>
           <div id="pRoomLobby">
-            <div class="room-row"><input class="field" id="pPlayerNameInput" type="text" maxlength="30" placeholder="Your name (shown to the room)"></div>
-            <div class="lobby-head"><h5>Open rooms — Don't Commit Murder at the Party</h5><button type="button" class="btn btn-outline btn-sm" id="pRefreshRoomsBtn">↻ Refresh list</button></div>
-            <div class="open-rooms" id="pOpenRoomsList"></div>
-            <p class="muted" id="pOpenRoomsEmpty" style="font-size:13.5px;margin:8px 0 0;display:none">No open rooms for this case right now. Create the first one below — you'll be the host.</p>
-            <div class="create-room-card">
-              <h5>＋ Create a new room</h5>
-              <p>Start a fresh Party room for your group of four. You become the host: your Next-act button advances the game for everyone, and your room appears in the list above for your friends to join.</p>
-              <button type="button" class="btn btn-accent btn-sm" id="pCreateRoomBtn">＋ Create a new room (I'm the host)</button>
-              <p id="pCreateRoomMsg" role="status" aria-live="polite" style="font-size:13.5px;font-weight:600;margin:10px 0 0"></p>
-            </div>
-            <div class="lobby-head"><h5>Have a room code instead?</h5></div>
-            <div class="room-row">
-              <input class="field" id="pJoinCodeInput" type="text" maxlength="12" placeholder="Room code, e.g. PARTY-4821" style="text-transform:uppercase">
-              <button type="button" class="btn btn-outline btn-sm" id="pJoinRoomBtn">Join with code →</button>
+            <div class="room-choices">
+              <div class="room-choice">
+                <h5>＋ Create a room</h5>
+                <p>Start a fresh Party room for your group of four. You become the host: you get a big room code to share with your friends, and your Next-act button advances the game for everyone.</p>
+                <button type="button" class="btn btn-accent" id="pCreateRoomBtn">＋ Create room (I'm the host)</button>
+                <p id="pCreateRoomMsg" role="status" aria-live="polite" style="font-size:13.5px;font-weight:600;margin:10px 0 0"></p>
+              </div>
+              <div class="room-choice">
+                <h5>🔑 Join with a room code</h5>
+                <p>Ask your host for the room code, then type it here. No account needed — you'll pick a temporary name once you're inside.</p>
+                <input class="field join-code-field" id="pJoinCodeInput" type="text" maxlength="12" placeholder="PARTY-4821" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+                <button type="button" class="btn btn-accent" id="pJoinRoomBtn">Join room →</button>
+                <p style="margin:10px 0 0">Just the numbers work too — <strong>4821</strong> joins PARTY-4821.</p>
+              </div>
             </div>
           </div>
           <div id="pRoomActive" style="display:none">
-            <div class="room-row"><span class="muted" style="font-size:13.5px;font-weight:700">ROOM CODE — share it with your friends:</span><span class="room-code" id="pRoomCodeLabel"></span><span class="muted" id="pRoomRoleLabel" style="font-size:13.5px"></span></div>
-            <div class="room-row"><input class="field" id="pRoomNameInput" type="text" maxlength="30" placeholder="Your name — needed before you pick a character"></div>
+            <div class="room-code-box">
+              <span class="rc-label">Room code — share it with your friends</span>
+              <span class="room-code" id="pRoomCodeLabel"></span>
+              <button type="button" class="btn btn-outline btn-sm" id="pCopyRoomCodeBtn">⧉ Copy room code</button>
+              <div class="muted" id="pRoomRoleLabel" style="font-size:13.5px;margin-top:10px"></div>
+            </div>
+            <div class="name-step">
+              <label for="pRoomNameInput"><strong>Step 1 · Your temporary name</strong> <span class="muted">— just for this game, no account. It's shown next to your character so friends know who is who.</span></label>
+              <input class="field" id="pRoomNameInput" type="text" maxlength="30" placeholder="e.g. Andrew" autocomplete="nickname">
+            </div>
+            <p class="muted" style="font-size:14px;margin:12px 0 0"><strong>Step 2 · Pick your monster</strong> from the portraits below — taken ones are locked for the whole room.</p>
             <ul class="room-players" id="pRoomPlayers"></ul>
             <div class="room-row" style="margin-top:12px"><button type="button" class="btn btn-outline btn-sm" id="pLeaveRoomBtn">← Leave this room</button><span class="muted" style="font-size:12.5px">Leaving releases your character — the seat becomes selectable again for others, and rejoining afterwards is a fresh choice. Closing the window releases it too. If you are the last player in here, leaving deletes the room.</span></div>
           </div>
@@ -1307,7 +1318,7 @@ function renderChars(){
   var html="";
   CHARACTERS.forEach(function(c){ var p=PORTRAITS[c.id]; var tk=inRoom?takenBy(c.id):null; var mine=!!(state.char&&state.char.id===c.id); var preview=harrowPreviewId===c.id;
     html+='<button type="button" class="char-card char-strip'+(tk?" taken":"")+(mine?" selected":"")+(preview?" preview":"")+'" data-char="'+c.id+'" aria-pressed="'+(preview?"true":"false")+'" aria-label="'+esc(c.name+", "+c.role+(tk?", taken by "+(tk.display_name||"another player"):mine?", your character":"")+" — view introduction")+'"><img class="strip-img" src="'+p[0]+'" alt="" loading="lazy">'
-      +(mine?'<span class="strip-badge strip-badge--mine">✓ Yours</span>':tk?'<span class="strip-badge">🔒 Taken</span>':"")
+      +(mine?'<span class="strip-badge strip-badge--mine">✓ Yours</span>':tk?'<span class="strip-badge">🔒 Taken'+(tk.display_name?" · "+esc(tk.display_name):"")+'</span>':"")
       +'<span class="strip-label"><span class="strip-name">'+esc(c.name.split(" ")[0])+'</span><span class="strip-role">'+esc(c.role.split("·")[0].trim())+'</span></span></button>'; });
   $("charGrid").innerHTML=html;
   document.querySelectorAll("#charGrid .char-card").forEach(function(el){ el.addEventListener("click",function(){
@@ -1510,7 +1521,6 @@ var room={active:false,id:null,code:null,playerId:null,isHost:false,players:[],s
    row and releases the character; rejoining is a fresh choice. Clear
    any binding an older version of this page stored on this device. */
 try{ window.localStorage.removeItem("sm-room-bindings-v1"); window.localStorage.removeItem("sm-device-id-v1"); }catch(e){}
-var lobbyTimer=null;
 function roomMsg(t,ok){ var m=$("roomMsg"); if(!m)return; m.textContent=t||""; m.style.color=ok===false?"var(--danger)":"var(--teal)"; }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
 function sbHeaders(extra,hasBody){ var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY}; if(hasBody)h["Content-Type"]="application/json"; if(extra)for(var k in extra)h[k]=extra[k]; return h; }
@@ -1642,6 +1652,28 @@ function sbPatchRoom(fields){
   return sb("rooms?id=eq."+room.id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(fields)}).catch(function(e){ roomMsg("Could not update the room: "+e.message,false); });
 }
 function newRoomCode(){ return "HARROW-"+Math.floor(1000+Math.random()*9000); }
+/* Kahoot-style joining: rooms are never listed publicly. The host
+   shares the room code (HARROW-4821 / PARTY-4821); friends type it
+   in to join. Accept the full code, the code without its dash, or
+   just the four numbers. */
+function normalizeRoomCode(code,prefix){
+  code=String(code||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(!code)return "";
+  if(/^\d{4}$/.test(code))return prefix+"-"+code;
+  if(code.indexOf(prefix)===0&&code.charAt(prefix.length)!=="-")return prefix+"-"+code.slice(prefix.length);
+  return code;
+}
+function copyRoomCode(code,btn,msgFn){
+  var done=function(){ if(btn){ var o=btn.textContent; btn.textContent="✓ Copied "+code; setTimeout(function(){ btn.textContent=o; },2200); } if(msgFn)msgFn("✓ Room code "+code+" copied — send it to your friends; they type it into Join with a room code."); };
+  var fallback=function(){
+    try{
+      var ta=document.createElement("textarea"); ta.value=code; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done();
+    }catch(e){ if(msgFn)msgFn("Your room code is "+code+" — tell your friends to type it into Join with a room code.",false); }
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(done,fallback);
+  else fallback();
+}
 function charName(id){ for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].id===id)return CHARACTERS[i].name; return id; }
 function enterRoomUI(){
   /* Any character picked locally before entering this room was never locked
@@ -1654,7 +1686,6 @@ function enterRoomUI(){
   $("chooseHint").textContent="You are in a room — tap a portrait to read their introduction, then claim an available character in the bar below. One character, one player: while you are in the room nobody else can take yours, and leaving (or closing the window) releases it again.";
   updateStatus();
   $("roomLobby").style.display="none"; $("roomActive").style.display="block";
-  var rn=$("roomNameInput"); if(rn&&!rn.value)rn.value=$("playerNameInput").value||"";
   $("roomCodeLabel").textContent=room.code;
   $("roomRoleLabel").textContent=room.isHost?"You are the host — your Next-round button advances everyone.":"You are a guest — the host advances rounds for the room.";
   renderRoomPlayers();
@@ -1712,15 +1743,15 @@ function claimCharacter(charId,el){
     $("chooseHint").textContent=switchMsg; roomMsg(switchMsg,false);
     harrowPreviewId=state.char.id; renderChars(); return;
   }
-  var name=(($("roomNameInput")&&$("roomNameInput").value)||$("playerNameInput").value||"").trim();
-  if(!name){ roomMsg("Type your name in the room panel first — your friends need to see who took this character.",false); var ni=$("roomNameInput")||$("playerNameInput"); if(ni)ni.focus(); return; }
+  var name=(($("roomNameInput")&&$("roomNameInput").value)||"").trim();
+  if(!name){ roomMsg("Step 1 first: type your temporary name in the room panel — it's shown next to your character, so your friends know who took it. No account needed.",false); var ni=$("roomNameInput"); if(ni){ ni.focus(); ni.scrollIntoView({behavior:"smooth",block:"center"}); } return; }
   var finish=function(){
     CHARACTERS.forEach(function(c){ if(c.id===charId)state.char=c; });
     document.querySelectorAll("#charGrid .char-card").forEach(function(x){x.classList.remove("selected")});
     if(el)el.classList.add("selected");
     $("toScriptBtn").disabled=false;
     $("chooseHint").textContent="You are "+state.char.name+". Next: introductions. Leaving the room, or closing the window, releases "+state.char.name+" for someone else.";
-    roomMsg("✓ You are "+state.char.name+". Everyone else in the room now sees this character as taken. If you leave the room or close the window, the seat is released and "+state.char.name+" becomes selectable again.");
+    roomMsg("✓ You are "+state.char.name+" — the room sees you as \""+name+"\" playing "+state.char.name+". Everyone else now sees this character as taken. If you leave the room or close the window, the seat is released and "+state.char.name+" becomes selectable again.");
     harrowPreviewId=charId; renderCharIntroBar();
     updateStatus(); pollRoom();
   };
@@ -1782,29 +1813,17 @@ function castRoomVote(){
       else { $("castVoteBtn").disabled=false; roomMsg("Vote failed: "+e.message,false); }
     });
 }
-/* ---- Room browser: connect once, then list / join / create ---- */
-function roomStatusLabel(r){
-  if(r.status==="lobby")return ["Waiting for players",false];
-  if(r.status==="voting")return ["Final vote open",true];
-  if(r.status&&r.status.indexOf("round_")===0)return ["In progress · Round "+r.status.slice(6),true];
-  if(r.status&&r.status.indexOf("answers_")===0)return ["In progress · Checking answers",true];
-  return [r.status||"Open",false];
-}
-function startLobbyRefresh(){
-  if(lobbyTimer)clearInterval(lobbyTimer);
-  lobbyTimer=setInterval(function(){ if(!room.active&&sbConnected)loadOpenRooms(); },15000);
-}
+/* ---- Rooms: connect once, then create a room or join by code ---- */
 function connectSupabase(after,onFail){
   if(!SB_KEY||SB_KEY.length<20){ roomMsg(SB_SETUP_MSG,false); if(typeof onFail==="function")onFail(new Error("Rooms are not switched on in this copy of the page yet.")); return; }
   sb("rooms?select=id&limit=1").then(function(){
     sbConnected=true;
     $("roomLobby").style.display="block";
     if(sbTransport&&sbTransport!=="direct"){
-      roomMsg("✓ Connected via "+(SB_TRANSPORT_LABEL[sbTransport]||"a lightweight connection")+". Open rooms for this case are listed below — join one, or create a new room.");
+      roomMsg("✓ Connected via "+(SB_TRANSPORT_LABEL[sbTransport]||"a lightweight connection")+". Create a room and share its code, or join with a code from your host.");
     } else {
-      roomMsg("✓ Connected. Open rooms for this case are listed below — join one, or create a new room.");
+      roomMsg("✓ Connected. Create a room and share its code, or join with a code from your host.");
     }
-    loadOpenRooms(); startLobbyRefresh();
     if(typeof after==="function")after();
   }).catch(function(e){ sbConnected=false; roomMsg("Could not reach the rooms service ("+e.message+") on either connection path — direct or lightweight. The service itself is up, but both routes from this browser were blocked. Try: a different network or browser, turning off ad-block / privacy extensions for this page, or a VPN if your network filters outside services. Solo and pass-and-play below work as normal.",false); if(typeof onFail==="function")onFail(e); });
 }
@@ -1814,7 +1833,6 @@ function exitRoomLocal(msg){
   room.active=false; room.id=null; room.code=null; room.playerId=null; room.isHost=false; room.players=[]; room.status="lobby"; room.round=0; room.takenSig=""; room.voteCount=0;
   var ra=$("roomActive"); if(ra)ra.style.display="none";
   var rl=$("roomLobby"); if(rl)rl.style.display="block";
-  if(sbConnected){ loadOpenRooms(); startLobbyRefresh(); }
   if(typeof renderChars==="function")renderChars();
   if(msg)roomMsg(msg);
 }
@@ -1859,46 +1877,20 @@ window.addEventListener("beforeunload",function(){
   else if(room.playerId)sbDeleteKeepalive("players?id=eq."+encodeURIComponent(room.playerId));
   else if(room.isHost&&room.players.length===0)sbDeleteKeepalive("rooms?id=eq."+encodeURIComponent(room.id));
 });
-function loadOpenRooms(){
-  if(!SB_KEY)return;
-  var list=$("openRoomsList"); if(!list)return;
-  sb("rooms?script_id=eq.harrow-house&status=neq.revealed&select=*&order=created_at.desc&limit=20").then(function(rows){
-    rows=rows||[];
-    if(!rows.length){ list.innerHTML=""; $("openRoomsEmpty").style.display="block"; return; }
-    $("openRoomsEmpty").style.display="none";
-    var ids=rows.map(function(r){return r.id;});
-    sb("players?room_id=in.("+ids.join(",")+")&select=room_id").then(function(prows){
-      var counts={}; (prows||[]).forEach(function(p){ counts[p.room_id]=(counts[p.room_id]||0)+1; });
-      renderOpenRooms(rows,counts);
-    }).catch(function(){ renderOpenRooms(rows,{}); });
-  }).catch(function(e){ list.innerHTML=""; $("openRoomsEmpty").style.display="block"; $("openRoomsEmpty").textContent="Could not load the room list ("+e.message+"). Use Refresh, or join with a room code below."; });
-}
-function renderOpenRooms(rows,counts){
-  var list=$("openRoomsList"); if(!list)return;
-  var html="";
-  rows.forEach(function(r){
-    var st=roomStatusLabel(r); var n=counts[r.id]||0;
-    var when=""; try{ if(r.created_at)when=" · opened "+new Date(r.created_at).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){}
-    html+='<div class="open-room"><div><span class="or-code">'+esc(r.room_code)+'</span><span class="or-status'+(st[1]?" live":"")+'">'+esc(st[0])+'</span><div class="or-meta">The Last Toast at Harrow House · '+n+' / 6 seats taken'+when+'</div></div><button type="button" class="btn btn-accent btn-sm" data-join-room="'+esc(r.room_code)+'">Join this room →</button></div>';
-  });
-  list.innerHTML=html;
-  list.querySelectorAll("[data-join-room]").forEach(function(b){ b.addEventListener("click",function(){ joinRoomByCode(b.getAttribute("data-join-room")); }); });
-}
 function joinRoomByCode(code){
   if(!sbConnected){ if(SB_KEY){ roomMsg("Connecting to the rooms service — joining you as soon as it answers…"); connectSupabase(function(){ joinRoomByCode(code); }); } else roomMsg(SB_SETUP_MSG,false); return; }
-  code=(code||"").trim().toUpperCase();
-  if(!code){ roomMsg("Choose a room from the list above, create a new one, or type a room code.",false); return; }
+  code=normalizeRoomCode(code,"HARROW");
+  if(!code){ roomMsg("Type the room code your host gave you (like HARROW-4821, or just 4821) — or create a room and share its code.",false); var jc=$("joinCodeInput"); if(jc)jc.focus(); return; }
   sb("rooms?room_code=eq."+encodeURIComponent(code)+"&select=*").then(function(rows){
-    if(!rows||!rows.length){ roomMsg("No open room with code "+code+" — check the list above, or ask your host to create one.",false); loadOpenRooms(); return; }
-    if(lobbyTimer){ clearInterval(lobbyTimer); lobbyTimer=null; }
+    if(!rows||!rows.length){ roomMsg("No room with code "+code+" — check the code with your host, or create a room and share its code instead.",false); return; }
+    if(rows[0].script_id!=="harrow-house"){ roomMsg("Room "+code+" belongs to a different case — join it from that case's page.",false); return; }
     room.active=true; room.id=rows[0].id; room.code=rows[0].room_code; room.isHost=false; room.status=rows[0].status; room.round=rows[0].current_round;
     enterRoomUI(); startPolling();
-    roomMsg("✓ You are in room "+room.code+". Now type your name above if you haven't, then pick a character below — taken ones are already claimed.");
+    roomMsg("✓ You are in room "+room.code+". Step 1: type your temporary name above. Step 2: pick a character below — taken ones are already claimed.");
     var playSec=$("play"); if(playSec)window.scrollTo({top:playSec.offsetTop-10,behavior:"smooth"});
   }).catch(function(e){ roomMsg("Could not join: "+e.message,false); });
 }
 $("leaveRoomBtn").addEventListener("click",function(){ leaveRoom(); });
-$("refreshRoomsBtn").addEventListener("click",function(){ if(!sbConnected){ connectSupabase(); return; } loadOpenRooms(); roomMsg("Room list refreshed."); });
 /* Create feedback shows ONLY here, directly under the Create button —
    it used to also mirror into the panel-bottom line, so one failure
    printed twice on the page. */
@@ -1908,12 +1900,8 @@ $("createRoomBtn").addEventListener("click",function(){
   if(btn.disabled)return;
   if(!SB_KEY){ createRoomMsg(SB_SETUP_MSG,false); return; }
   var doCreate=function(){
-    /* A name is NOT required to create a room: if the field is blank the
-       host is simply called "Host" (they can still type a name in the room
-       before picking a character). An empty name used to abort the click
-       with a message at the bottom of the panel — the button looked dead. */
-    var name=($("playerNameInput").value||"").trim()||"Host";
-    $("playerNameInput").value=name;
+    /* No account and no name needed to create: the host types their
+       temporary name inside the room, before picking a character. */
     btn.disabled=true;
     var origLabel=btn.textContent;
     btn.textContent="Creating your room…";
@@ -1922,10 +1910,9 @@ $("createRoomBtn").addEventListener("click",function(){
     var code=newRoomCode();
     var finishCreate=function(rows){
       restore();
-      if(lobbyTimer){ clearInterval(lobbyTimer); lobbyTimer=null; }
       room.active=true; room.id=rows[0].id; room.code=code; room.isHost=true; room.status="lobby"; room.round=0;
       enterRoomUI(); startPolling();
-      roomMsg("✓ Room "+code+" created in Supabase — it now appears in the open-rooms list for your friends. Send them this page and tell them to tap Join on "+code+". Then pick your character below to lock it in for everyone.");
+      roomMsg("✓ Room "+code+" created. Share that code with your friends — they open this case and type it into Join with a room code. Then type your temporary name above and pick your character to lock it in.");
       var ra=$("roomActive"); if(ra&&ra.scrollIntoView)ra.scrollIntoView({behavior:"smooth",block:"nearest"});
     };
     sb("rooms",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({room_code:code,script_id:"harrow-house",status:"lobby",current_round:0})})
@@ -1937,7 +1924,7 @@ $("createRoomBtn").addEventListener("click",function(){
         sb("rooms?room_code=eq."+encodeURIComponent(code)+"&select=*").then(function(back){
           if(back&&back.length)finishCreate(back);
           else { restore(); createRoomMsg("The rooms service answered but the new room could not be found — tap Create again.",false); }
-        }).catch(function(e2){ restore(); createRoomMsg("The room may have been created but could not be confirmed: "+e2.message+" — check the open-rooms list above before creating another.",false); });
+        }).catch(function(e2){ restore(); createRoomMsg("The room may have been created but could not be confirmed: "+e2.message+" — try joining with code "+code+" before creating another.",false); });
       })
       .catch(function(e){ restore(); createRoomMsg("Could not create the room: "+e.message+(e&&e.name==="TypeError"?" — both connection paths (direct and lightweight) failed to reach the rooms service from this browser. Try a different network or browser, or turn off ad-block / privacy extensions for this page,":"")+" then tap Create again.",false); });
   };
@@ -1954,6 +1941,8 @@ $("createRoomBtn").addEventListener("click",function(){
   doCreate();
 });
 $("joinRoomBtn").addEventListener("click",function(){ joinRoomByCode($("joinCodeInput").value); });
+$("joinCodeInput").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); joinRoomByCode($("joinCodeInput").value); } });
+$("copyRoomCodeBtn").addEventListener("click",function(){ if(room.code)copyRoomCode(room.code,this,roomMsg); });
 /* Auto-connect on load — no key field, no Connect button.
    The embedded public anon key (SB_EMBEDDED_KEY) is used as-is.
    Legacy invite links may still carry a key in the URL FRAGMENT only
@@ -2204,7 +2193,6 @@ var PARTY_ANSWERS={
 
 var pState={char:null,stage:1,unlocked:1,found:{},discussed:{},answersSeen:{},introDone:false,act1Phase:"script",vote301:null,vote201:null};
 var pRoom={active:false,id:null,code:null,playerId:null,isHost:false,players:[],status:"lobby",round:0,voteCount:0,pollTimer:null,takenSig:""};
-var pLobbyTimer=null;
 function pFoundCount(){return Object.keys(pState.found).length}
 function pCharById(id){for(var i=0;i<PARTY_CHARS.length;i++)if(PARTY_CHARS[i].id===id)return PARTY_CHARS[i];return null}
 function pRoomMsg(t,ok){var m=$("pRoomMsg");if(!m)return;m.textContent=t||"";m.style.color=ok===false?"var(--danger)":"var(--teal)"}
@@ -2274,7 +2262,7 @@ function pRenderChars(){
     var media=PARTY_MEDIA["party-char-"+c.key];
     var img=(media&&media.src)?'<img class="strip-img" src="'+media.src+'" alt="" loading="lazy" decoding="async">':pMediaSlot("party-char-"+c.key,"char-slot");
     html+='<button type="button" class="char-card char-strip'+(tk?" taken":"")+(mine?" selected":"")+(preview?" preview":"")+'" data-pchar="'+c.id+'" aria-pressed="'+(preview?"true":"false")+'" aria-label="'+esc(c.name+(tk?", taken by "+(tk.display_name||"another player"):mine?", your character":"")+" — view introduction")+'">'+img
-      +(mine?'<span class="strip-badge strip-badge--mine">✓ Yours</span>':tk?'<span class="strip-badge">🔒 Taken</span>':"")
+      +(mine?'<span class="strip-badge strip-badge--mine">✓ Yours</span>':tk?'<span class="strip-badge">🔒 Taken'+(tk.display_name?" · "+esc(tk.display_name):"")+'</span>':"")
       +'<span class="strip-label"><span class="strip-name">'+esc(c.name)+'</span></span></button>';
   });
   $("pCharGrid").innerHTML=html;
@@ -2410,39 +2398,13 @@ function pPatchRoom(fields){
   return sb("rooms?id=eq."+pRoom.id,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(fields)}).catch(function(e){pRoomMsg("Could not update the room: "+e.message,false)});
 }
 function pConnect(after,onFail){
-  if(sbConnected){pLoadOpenRooms();pStartLobby();if(after)after();return}
+  if(sbConnected){if(after)after();return}
   if(!SB_KEY||SB_KEY.length<20){pRoomMsg(SB_SETUP_MSG,false);if(onFail)onFail(new Error("Rooms are not switched on."));return}
   sb("rooms?select=id&limit=1").then(function(){
     sbConnected=true;
-    pRoomMsg("✓ Connected. Open rooms for this case are listed below — join one, or create a new room.");
-    pLoadOpenRooms();pStartLobby();
+    pRoomMsg("✓ Connected. Create a room and share its code, or join with a code from your host.");
     if(after)after();
   }).catch(function(e){pRoomMsg("Could not reach the rooms service ("+e.message+"). Solo and pass-and-play below work as normal.",false);if(onFail)onFail(e)});
-}
-function pStartLobby(){if(pLobbyTimer)clearInterval(pLobbyTimer);pLobbyTimer=setInterval(function(){if(!pRoom.active&&document.getElementById("screen-party").classList.contains("active"))pLoadOpenRooms()},15000)}
-function pLoadOpenRooms(){
-  if(!SB_KEY)return;
-  var list=$("pOpenRoomsList");if(!list)return;
-  sb("rooms?script_id=eq.party&status=neq.revealed&select=*&order=created_at.desc&limit=20").then(function(rows){
-    rows=rows||[];
-    if(!rows.length){list.innerHTML="";$("pOpenRoomsEmpty").style.display="block";return}
-    $("pOpenRoomsEmpty").style.display="none";
-    var ids=rows.map(function(r){return r.id});
-    sb("players?room_id=in.("+ids.join(",")+")&select=room_id").then(function(prows){
-      var counts={};(prows||[]).forEach(function(p){counts[p.room_id]=(counts[p.room_id]||0)+1});
-      pRenderOpenRooms(rows,counts);
-    }).catch(function(){pRenderOpenRooms(rows,{})});
-  }).catch(function(e){list.innerHTML="";$("pOpenRoomsEmpty").style.display="block";$("pOpenRoomsEmpty").textContent="Could not load the room list ("+e.message+"). Use Refresh, or join with a room code below."});
-}
-function pRenderOpenRooms(rows,counts){
-  var html="";
-  rows.forEach(function(r){
-    var st=roomStatusLabel(r);var n=counts[r.id]||0;
-    var when="";try{if(r.created_at)when=" · opened "+new Date(r.created_at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}catch(e){}
-    html+='<div class="open-room"><div><span class="or-code">'+esc(r.room_code)+'</span><span class="or-status'+(st[1]?" live":"")+'">'+esc(st[0])+'</span><div class="or-meta">Don\'t Commit Murder at the Party · '+n+' / 4 seats taken'+when+'</div></div><button type="button" class="btn btn-accent btn-sm" data-pjoin-room="'+esc(r.room_code)+'">Join this room →</button></div>';
-  });
-  $("pOpenRoomsList").innerHTML=html;
-  document.querySelectorAll("[data-pjoin-room]").forEach(function(b){b.addEventListener("click",function(){pJoinRoomByCode(b.getAttribute("data-pjoin-room"))})});
 }
 function pEnterRoomUI(){
   /* Entering a room clears any local pick: it was never locked here. */
@@ -2451,7 +2413,6 @@ function pEnterRoomUI(){
   $("pChooseHint").textContent="You are in a room — tap a portrait to read their introduction, then claim an available character in the bar below. One character, one player: while you are in the room nobody else can take yours, and leaving (or closing the window) releases it again.";
   pUpdateStatus();
   $("pRoomLobby").style.display="none";$("pRoomActive").style.display="block";
-  var rn=$("pRoomNameInput");if(rn&&!rn.value)rn.value=$("pPlayerNameInput").value||"";
   $("pRoomCodeLabel").textContent=pRoom.code;
   $("pRoomRoleLabel").textContent=pRoom.isHost?"You are the host — your Next-act button advances everyone.":"You are a guest — the host advances acts for the room.";
   pRenderRoomPlayers();pRenderChars();
@@ -2467,15 +2428,14 @@ function pRenderRoomPlayers(){
 }
 function pJoinRoomByCode(code){
   if(!sbConnected){pRoomMsg("Connecting to the rooms service — joining you as soon as it answers…");pConnect(function(){pJoinRoomByCode(code)});return}
-  code=(code||"").trim().toUpperCase();
-  if(!code){pRoomMsg("Choose a room from the list above, create a new one, or type a room code.",false);return}
+  code=normalizeRoomCode(code,"PARTY");
+  if(!code){pRoomMsg("Type the room code your host gave you (like PARTY-4821, or just 4821) — or create a room and share its code.",false);var jc=$("pJoinCodeInput");if(jc)jc.focus();return}
   sb("rooms?room_code=eq."+encodeURIComponent(code)+"&select=*").then(function(rows){
-    if(!rows||!rows.length){pRoomMsg("No open room with code "+code+" — check the list above, or ask your host to create one.",false);pLoadOpenRooms();return}
+    if(!rows||!rows.length){pRoomMsg("No room with code "+code+" — check the code with your host, or create a room and share its code instead.",false);return}
     if(rows[0].script_id!=="party"){pRoomMsg("Room "+code+" belongs to a different case — join it from that case's page.",false);return}
-    if(pLobbyTimer){clearInterval(pLobbyTimer);pLobbyTimer=null}
     pRoom.active=true;pRoom.id=rows[0].id;pRoom.code=rows[0].room_code;pRoom.isHost=false;pRoom.status=rows[0].status;pRoom.round=rows[0].current_round;
     pEnterRoomUI();pStartPolling();
-    pRoomMsg("✓ You are in room "+pRoom.code+". Now type your name above if you haven't, then pick a character below — taken ones are already claimed.");
+    pRoomMsg("✓ You are in room "+pRoom.code+". Step 1: type your temporary name above. Step 2: pick a monster below — taken ones are already claimed.");
   }).catch(function(e){pRoomMsg("Could not join: "+e.message,false)});
 }
 function pClaimCharacter(charId,el){
@@ -2484,15 +2444,15 @@ function pClaimCharacter(charId,el){
     $("pChooseHint").textContent=switchMsg;pRoomMsg(switchMsg,false);
     partyPreviewId=pState.char.id;pRenderChars();return;
   }
-  var name=(($("pRoomNameInput")&&$("pRoomNameInput").value)||$("pPlayerNameInput").value||"").trim();
-  if(!name){pRoomMsg("Type your name in the room panel first — your friends need to see who took this character.",false);var ni=$("pRoomNameInput")||$("pPlayerNameInput");if(ni)ni.focus();return}
+  var name=(($("pRoomNameInput")&&$("pRoomNameInput").value)||"").trim();
+  if(!name){pRoomMsg("Step 1 first: type your temporary name in the room panel — it's shown next to your character, so your friends know who took it. No account needed.",false);var ni=$("pRoomNameInput");if(ni){ni.focus();ni.scrollIntoView({behavior:"smooth",block:"center"})}return}
   var finish=function(){
     pState.char=pCharById(charId);
     document.querySelectorAll("#pCharGrid .char-card").forEach(function(x){x.classList.remove("selected")});
     if(el)el.classList.add("selected");
     $("pToIntroBtn").disabled=false;
     $("pChooseHint").textContent="You are "+pState.char.name+". Next: Act One of your private script. Leaving the room, or closing the window, releases "+pState.char.name+" for someone else.";
-    pRoomMsg("✓ You are "+pState.char.name+". Everyone else in the room now sees this character as taken. If you leave the room or close the window, the seat is released and "+pState.char.name+" becomes selectable again.");
+    pRoomMsg("✓ You are "+pState.char.name+" — the room sees you as \""+name+"\" playing "+pState.char.name+". Everyone else now sees this character as taken. If you leave the room or close the window, the seat is released and "+pState.char.name+" becomes selectable again.");
     partyPreviewId=charId;pRenderCharIntroBar();
     pUpdateStatus();pPollRoom();
   };
@@ -2576,7 +2536,6 @@ function pExitRoomLocal(msg){
   pStopPolling();
   pRoom.active=false;pRoom.id=null;pRoom.code=null;pRoom.playerId=null;pRoom.isHost=false;pRoom.players=[];pRoom.status="lobby";pRoom.round=0;pRoom.takenSig="";pRoom.voteCount=0;
   $("pRoomActive").style.display="none";$("pRoomLobby").style.display="block";
-  if(sbConnected){pLoadOpenRooms();pStartLobby()}
   pRenderChars();
   if(msg)pRoomMsg(msg);
 }
@@ -2701,24 +2660,23 @@ $("pPlayAgainBtn").addEventListener("click",function(){
   pSetStep("choose");
 });
 $("pLeaveRoomBtn").addEventListener("click",function(){pLeaveRoom()});
-$("pRefreshRoomsBtn").addEventListener("click",function(){if(!sbConnected){pConnect(function(){});return}pLoadOpenRooms();pRoomMsg("Room list refreshed.")});
 $("pJoinRoomBtn").addEventListener("click",function(){pJoinRoomByCode($("pJoinCodeInput").value)});
+$("pJoinCodeInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pJoinRoomByCode($("pJoinCodeInput").value)}});
+$("pCopyRoomCodeBtn").addEventListener("click",function(){if(pRoom.code)copyRoomCode(pRoom.code,this,pRoomMsg)});
 function pCreateRoomMsg(t,ok){var m=$("pCreateRoomMsg");if(m){m.textContent=t||"";m.style.color=ok===false?"var(--danger)":"var(--teal)"}}
 $("pCreateRoomBtn").addEventListener("click",function(){
   var btn=$("pCreateRoomBtn");if(btn.disabled)return;
   var doCreate=function(){
-    var name=($("pPlayerNameInput").value||"").trim()||"Host";
-    $("pPlayerNameInput").value=name;
+    /* No account/name needed to create: name is typed inside the room. */
     btn.disabled=true;var orig=btn.textContent;btn.textContent="Creating your room…";
     pCreateRoomMsg("Creating your room…");
     var restore=function(){btn.disabled=false;btn.textContent=orig};
     var code="PARTY-"+Math.floor(1000+Math.random()*9000);
     var finishCreate=function(rows){
       restore();
-      if(pLobbyTimer){clearInterval(pLobbyTimer);pLobbyTimer=null}
       pRoom.active=true;pRoom.id=rows[0].id;pRoom.code=code;pRoom.isHost=true;pRoom.status="lobby";pRoom.round=0;
       pEnterRoomUI();pStartPolling();
-      pRoomMsg("✓ Room "+code+" created — it now appears in this case's open-rooms list for your friends. Send them this page, tell them to open Case No. 02 and tap Join on "+code+". Then pick your character below to lock it in for everyone.");
+      pRoomMsg("✓ Room "+code+" created. Share that code with your friends — they open Case No. 02 and type it into Join with a room code. Then type your temporary name above and pick your monster to lock it in.");
     };
     sb("rooms",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({room_code:code,script_id:"party",status:"lobby",current_round:0})})
       .then(function(rows){
@@ -2726,7 +2684,7 @@ $("pCreateRoomBtn").addEventListener("click",function(){
         sb("rooms?room_code=eq."+encodeURIComponent(code)+"&select=*").then(function(back){
           if(back&&back.length)finishCreate(back);
           else{restore();pCreateRoomMsg("The rooms service answered but the new room could not be found — tap Create again.",false)}
-        }).catch(function(e2){restore();pCreateRoomMsg("The room may have been created but could not be confirmed: "+e2.message+" — check the open-rooms list above before creating another.",false)});
+        }).catch(function(e2){restore();pCreateRoomMsg("The room may have been created but could not be confirmed: "+e2.message+" — try joining with code "+code+" before creating another.",false)});
       })
       .catch(function(e){restore();pCreateRoomMsg("Could not create the room: "+e.message+" — then tap Create again.",false)});
   };
