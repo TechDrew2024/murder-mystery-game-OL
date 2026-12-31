@@ -1015,7 +1015,7 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
           </div>
           <div class="mission" id="taskBox"></div>
         </div>
-        <div class="stop-gate"><b>✋ Stop reading here</b><p class="muted" style="margin:6px 0 0;font-size:14px" id="stopNote">Do not read the next act until the table has examined this act's clues, discussed its questions, and checked the answers.</p></div>
+        <div class="stop-gate"><b>✋ Stop reading here</b><p class="muted" style="margin:6px 0 0;font-size:14px" id="stopNote">Do not read the next act until the table has discussed this act's questions, answered them all, and checked the answers.</p></div>
         <div id="act1IntroBox" style="display:none">
           <h3 style="font-size:22px;margin-top:24px">Self-introductions — who is in the house?</h3>
           <p class="muted" style="margin:6px 0 0"><strong>🎙 Narration:</strong> introduce yourselves <strong>in character</strong>. Everything here is public — no secrets yet.</p>
@@ -1206,7 +1206,7 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
           </div>
         </div>
         <div class="script-box" style="margin-top:12px"><div class="serif party-script" id="pScriptBody"></div></div>
-        <div class="stop-gate"><b>✋ Stop reading here</b><p class="muted" style="margin:6px 0 0;font-size:14px" id="pStopNote">Do not read the next act until the table has examined this round's clues and answered its questions.</p></div>
+        <div class="stop-gate"><b>✋ Stop reading here</b><p class="muted" style="margin:6px 0 0;font-size:14px" id="pStopNote">Do not read the next act until the table has discussed this round's questions, answered them all, and checked the answers.</p></div>
         <!-- ACT ONE INTRODUCTIONS: same screen, directly under the Act One
              script; the Act One clues sit right below this box, sealed
              until everyone has introduced themselves. -->
@@ -1686,7 +1686,7 @@ function renderStage(){
   }else profile.style.display="none";
   var task=(HARROW_TASKS[c.id]||[])[state.stage-1]||"";
   $("taskBox").innerHTML='<span class="m-tag">🎯 Your personal task</span><p style="margin-top:6px">'+esc(task)+'</p>'+(state.stage===1?'<p class="muted" style="font-size:13px;margin-top:8px">House rule: you may lie about your secret. You may never lie about a clue card once it is on the table, and you may never invent a clue that does not exist.</p>':"");
-  $("stopNote").textContent=scriptPhase?"Stop here — self-introductions are next, below.":state.stage<4?"Do not read the next act until the table has examined this act's clues, discussed its questions, and checked the answers.":"This is the end of your script. Discuss the three final questions, check the answers, then vote.";
+  $("stopNote").textContent=scriptPhase?"Stop here — self-introductions are next, below.":state.stage<4?"Do not read the next act until the table has discussed this act's questions, answered them all, and checked the answers.":"This is the end of your script. Discuss the three final questions, check the answers, then vote.";
   var clues=HARROW_CLUES.filter(function(cl){return cl.stage===state.stage});
   $("act1IntroBox").style.display=scriptPhase?"block":"none";
   if(scriptPhase)renderIntro();
@@ -1720,7 +1720,6 @@ function renderStage(){
     state.mcq[state.stage][parseInt(parts[0],10)]=parseInt(parts[1],10);
     renderStage();
   })});
-  var foundHere=clues.filter(function(cl){return state.found[cl.id]}).length;
   var discussed=!!state.discussed[state.stage];
   $("discussedBtn").disabled=discussed;
   $("discussedBtn").textContent=discussed?"✓ Act discussed":"💬 We've discussed this act";
@@ -1728,7 +1727,9 @@ function renderStage(){
   $("prevStageBtn").textContent=state.stage===1?"↑ Act One script":"← Previous act";
   $("discussedBtn").style.display=scriptPhase?"none":"";$("checkAnswersBtn").style.display=scriptPhase?"none":"";
   var next=$("nextStageBtn");
-  var ready=foundHere>=clues.length&&discussed;
+  /* Answers unlock once the act is discussed and every question is
+     answered — examining every clue is no longer required. */
+  var ready=discussed;
   var answersSeen=!!state.answersSeen[state.stage];
   var answersBox=$("answersBox");
   if(answersSeen){
@@ -2922,7 +2923,7 @@ function pRenderStage(){
   $("pStageIntro").textContent=scriptPhase?"🎙 Narration: read your Act One, then introduce yourselves below.":st.intro;
   $("pScriptFor").textContent=st.key==="theatre"?"Read your underlined lines aloud.":"";
   $("pScriptBody").innerHTML=pScriptHtml(PARTY_SCRIPTS[c.key][st.key]||"");
-  $("pStopNote").textContent=scriptPhase?"Stop here — self-introductions are next, below.":pState.stage<5?"Do not read the next act until the table has examined this round's clues, discussed its questions, and checked the answers.":"This is the end of your script. Discuss the six final questions, check the answers, then vote on both rooms.";
+  $("pStopNote").textContent=scriptPhase?"Stop here — self-introductions are next, below.":pState.stage<5?"Do not read the next act until the table has discussed this round's questions, answered them all, and checked the answers.":"This is the end of your script. Discuss the six final questions, check the answers, then vote on both rooms.";
   var clues=PARTY_CLUES.filter(function(cl){return cl.stage===pState.stage});
   $("pAct1IntroBox").style.display=scriptPhase?"block":"none";
   if(scriptPhase)pRenderIntro();
@@ -2960,7 +2961,6 @@ function pRenderStage(){
     pState.mcq[pState.stage][parseInt(parts[0],10)]=parseInt(parts[1],10);
     pRenderStage();
   })});
-  var foundHere=clues.filter(function(cl){return pState.found[cl.id]}).length;
   var discussed=!!pState.discussed[pState.stage];
   $("pDiscussedBtn").disabled=discussed;
   $("pDiscussedBtn").textContent=discussed?"✓ Round discussed":"💬 We've discussed this round";
@@ -2969,7 +2969,9 @@ function pRenderStage(){
   $("pPrevStageBtn").textContent=pState.stage===1?"↑ Act One script":"← Previous act";
   $("pDiscussedBtn").style.display=scriptPhase?"none":"";$("pCheckAnswersBtn").style.display=scriptPhase?"none":"";
   var next=$("pNextStageBtn");
-  var ready=foundHere>=clues.length&&discussed;
+  /* Answers unlock once the round is discussed and every question is
+     answered — examining every clue is no longer required. */
+  var ready=discussed;
   var answersSeen=!!pState.answersSeen[pState.stage];
   var answersBox=$("pAnswersBox");
   if(answersSeen){
