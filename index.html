@@ -3348,6 +3348,35 @@ if((window.location.hash||"").indexOf("#case/party")===0)pConnect(function(){});
 </div>
 <script>
 (function(){
+  /* The public single-file build inlines each track as a
+     data:application/octet-stream;base64,… URI. Desktop browsers
+     sniff the MP3 frames and play it anyway, but phone browsers
+     (iOS Safari especially) refuse audio whose declared type is not
+     audio/*, which surfaced as "Music unavailable" on phones.
+     Convert any inlined track to a Blob URL typed audio/mpeg before
+     handing it to the audio element; blob URLs also seek and loop
+     reliably on iOS. Plain asset paths (the local preview) pass
+     through untouched. Decoded tracks are cached, so each track
+     converts only once. */
+  var blobCache=[];
+  function playableSrc(src){
+    if(!src||src.indexOf("data:")!==0)return src;
+    for(var i=0;i<blobCache.length;i++)if(blobCache[i].src===src)return blobCache[i].url;
+    try{
+      var comma=src.indexOf(",");
+      var mime=(src.slice(5,comma).split(";")[0]||"").toLowerCase();
+      if(mime.indexOf("audio/")!==0)mime="audio/mpeg";
+      var bin=atob(src.slice(comma+1));
+      var bytes=new Uint8Array(bin.length);
+      for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+      var url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+      blobCache.push({src:src,url:url});
+      return url;
+    }catch(e){
+      /* Fall back to at least declaring the right type. */
+      return src.replace(/^data:[^;,]*/,"data:audio/mpeg");
+    }
+  }
   var widgets=[];
   document.querySelectorAll("[data-music-widget]").forEach(function(el){
     var w={
@@ -3358,6 +3387,10 @@ if((window.location.hash||"").indexOf("#case/party")===0)pConnect(function(){});
       wantOn:false
     };
     w.audio.volume=0.6;
+    /* The audio element's own src is inlined the same way in the
+       single-file build, so convert it before first use too. */
+    var initialSrc=w.audio.getAttribute("src");
+    if(initialSrc&&initialSrc.indexOf("data:")===0)w.audio.src=playableSrc(initialSrc);
     w.render=function(){
       w.el.classList.toggle("is-on",w.wantOn);
       w.toggle.setAttribute("aria-pressed",w.wantOn?"true":"false");
@@ -3373,11 +3406,26 @@ if((window.location.hash||"").indexOf("#case/party")===0)pConnect(function(){});
        first (e.g. the host advanced the room on a guest's phone) — in
        that case stay "on" and resume on the player's next tap. Only a
        real load failure marks the music unavailable. */
+    /* One automatic retry per track before giving up: a phone on a
+       flaky connection can fail the first load of a track that would
+       play fine a moment later, and that should not read as
+       "Music unavailable". A manual tap on the gramophone resets
+       the retry. */
+    w.retriedFor=null;
+    w.retryOnce=function(){
+      if(w.retriedFor===w.track)return false;
+      w.retriedFor=w.track;
+      setTimeout(function(){
+        if(w.wantOn){w.audio.load();w.play()}
+      },600);
+      return true;
+    };
     w.play=function(){
       var played=w.audio.play();
       if(played&&played.catch)played.catch(function(err){
         if(err&&err.name==="AbortError")return;
         if(err&&err.name==="NotAllowedError"){w.awaitGesture=true;return}
+        if(w.wantOn&&w.retryOnce())return;
         w.wantOn=false;w.render();w.label.textContent="Music unavailable";
       });
     };
@@ -3389,7 +3437,7 @@ if((window.location.hash||"").indexOf("#case/party")===0)pConnect(function(){});
     w.setTrack=function(src){
       if(w.track===src)return;
       w.track=src;
-      w.audio.src=src;
+      w.audio.src=playableSrc(src);
       w.audio.load();
       if(w.wantOn)w.play();
     };
@@ -3399,17 +3447,20 @@ if((window.location.hash||"").indexOf("#case/party")===0)pConnect(function(){});
     w.preloadNext=function(src){
       if(!src||src===w.track)return;
       if(!w.preloader){w.preloader=new Audio();w.preloader.preload="auto"}
-      if(w.preloader.getAttribute("src")!==src)w.preloader.src=src;
+      var url=playableSrc(src);
+      if(w.preloader.getAttribute("src")!==url)w.preloader.src=url;
     };
     w.audio.addEventListener("error",function(){
       /* Code 1 is MEDIA_ERR_ABORTED — a track switch interrupting the
          previous load, not a failure. */
       if(w.audio.error&&w.audio.error.code===1)return;
+      if(w.wantOn&&w.retryOnce())return;
       if(w.wantOn){w.wantOn=false;w.render();w.label.textContent="Music unavailable"}
     });
     w.toggle.addEventListener("click",function(){
       w.wantOn=!w.wantOn;
       w.awaitGesture=false;
+      w.retriedFor=null;
       w.render();
       if(w.wantOn){
         widgets.forEach(function(other){
