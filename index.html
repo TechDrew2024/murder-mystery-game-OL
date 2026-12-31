@@ -548,7 +548,8 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:13.5px;border-top:1px so
 .pclue-item.active{background:var(--gold-bg);box-shadow:inset 3px 0 0 var(--accent)}
 .pclue-item.sealed{color:var(--muted);cursor:default}
 .pclue-item .pi-label{flex:1;min-width:0}
-/* Unopened clues: a NEW pill on the item itself, plus a red dot on its
+/* Unopened clues: a NEW pill on the item itself (on phones the pill
+   becomes just a small red dot, to save space), plus a red dot on its
    category head, on the mobile category chips, and floating at the
    bottom-right corner of the clue list (over the scroll area, so it
    stays put while the list scrolls) while any handed-out clue is still
@@ -589,11 +590,11 @@ img.hclue-img:focus-visible,img.species-img:focus-visible,img.photo-img:focus-vi
 .pclue-sealed .ms-kind{font-family:"Special Elite",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
 .pclue-sealed .ms-label{font-family:"Playfair Display",serif;font-size:21px;color:var(--ink);margin:6px 0 4px}
 @media(max-width:760px){
-  .pclue-chips{display:flex;flex-wrap:wrap;gap:7px;padding:11px 11px 4px;background:var(--surface2);border-bottom:2px solid var(--line)}
-  .pclue-chip{position:relative;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  .pclue-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 9px 4px;background:var(--surface2);border-bottom:2px solid var(--line)}
+  .pclue-chip{position:relative;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .pclue-chip.active{border-color:var(--cc,var(--accent));background:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--cc,var(--accent))}
   .pclue-chip .pclue-red-dot{right:-2px;top:-4px;border-color:var(--surface2)}
-  .pclue-list-wrap{width:124px}
+  .pclue-list-wrap{width:114px}
   .pclue-list{max-height:none}
   .pclue-group.filtered{display:none}
   /* The chips on top already name the category, and the left list only
@@ -601,9 +602,12 @@ img.hclue-img:focus-visible,img.species-img:focus-visible,img.photo-img:focus-vi
      is hidden here (desktop, with no chips, keeps its headers). The
      unopened red dot still shows on the chip and the floating dot. */
   .pclue-group-head{display:none}
-  .pclue-item{font-size:13px;padding:9px;line-height:1.35}
-  .pclue-new{font-size:9px;padding:1px 5px}
-  .pclue-detail{padding:13px 11px}
+  .pclue-item{font-size:13px;padding:9px 8px;line-height:1.35}
+  /* Phone: no NEW pill — it takes too much of the narrow list. The
+     same marker shrinks to a small red dot beside the clue name
+     (the button's aria-label still says "unopened clue"). */
+  .pclue-new{width:9px;height:9px;padding:0;border-radius:50%;font-size:0;color:transparent;line-height:0}
+  .pclue-detail{padding:12px 9px}
   .pclue-detail-head h4{font-size:17px}
   .pclue-detail .species-card{padding:11px}
   .pclue-detail .species-card p{font-size:13.5px}
@@ -692,6 +696,36 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
 @keyframes pin-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 .pin-card.pin-shake{animation:pin-shake .4s ease}
 @media (prefers-reduced-motion:reduce){.pin-card.pin-shake{animation:none}.pin-lock{transition:none}}
+
+/* ===== Phone: slimmer side bleed =====
+   On a narrow screen the stacked frames (.wrap 18px + game body 18px +
+   script panel 16px …) ate over 50px on each side before any text
+   started, which made reading tiring. Phones get a tighter frame so
+   the content runs wider; desktop spacing is untouched. Safe-area
+   insets still win in landscape. */
+@media(max-width:760px){
+  .wrap{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
+  .hero-inner,.library-hero-inner,.party-hero-inner{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .game-shell{border-radius:14px}
+  .game-top{padding:14px 12px}
+  .game-body{padding:16px 12px 20px}
+  .script-box{padding:18px 13px}
+  .card{padding:14px}
+  .game-card-body{padding:22px 14px 16px}
+  .toolkit-item{padding:14px 10px}
+  .char-intro-bar{padding:14px 13px}
+  .room-panel,.mission{padding:14px 13px}
+  .room-choice{padding:13px}
+  .secret-box{padding:12px 13px}
+  .intro-card{padding:13px}
+  .clue{padding:12px}
+  .text-card{padding:13px}
+  .stop-gate{padding:14px 12px}
+  .pclue-sealed{padding:28px 12px}
+  details{padding:12px}
+  .quote-note{padding:16px 14px 12px}
+  .pin-card{padding:32px 20px 28px}
+}
 </style>
 </head>
 <body>
@@ -2474,7 +2508,7 @@ function pChatPhoneHtml(conv){
       return '<div class="chat-row '+(mine?"me":"them")+'"><div class="chat-who" style="color:'+color+'">'+esc(msg.who)+'</div><div class="'+cls+'">'+esc(msg.text)+"</div></div>";
     }).join("");
     return '<div class="chat-phone"><div class="chat-head"><div class="ch-title">'+esc(conv.title)+'</div>'
-      +(conv.owner?'<div class="ch-owner">On '+esc(conv.owner)+"'s phone</div>":"")
+      +(conv.owner?'<div class="ch-owner">'+esc(conv.owner)+"'s Phone</div>":"")
       +'</div><div class="chat-body">'+rows+"</div></div>";
 }
 function pChatHtml(id){
@@ -2653,7 +2687,7 @@ function pClueCats(){
     var counts={},items=[];
     (PARTY_CARD_DATA.chats[clueId]||[]).forEach(function(conv,i){
       var owner=conv.owner||"Unknown";counts[owner]=(counts[owner]||0)+1;
-      items.push({id:clueId+"-"+i,label:"On "+owner+"'s phone "+counts[owner],clue:clueId,kind:"chat",ref:i});
+      items.push({id:clueId+"-"+i,label:owner+"'s Phone "+counts[owner],clue:clueId,kind:"chat",ref:i});
     });
     return items;
   }
