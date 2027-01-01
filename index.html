@@ -445,6 +445,26 @@ footer{padding:26px 0 40px;color:var(--muted);font-size:13.5px;border-top:1px so
 .mcq-result{display:block;font-weight:700}
 .mcq-result.ok{color:#2e7d32}
 .mcq-result.no{color:#b3261e}
+/* Swipeable per-act question cards: one question visible at a time, so the
+   questions box stays one card tall. Swipe/drag sideways or use the arrows;
+   the counter reads e.g. 1 / 3 and a filled dot means that question is
+   answered. Height follows the active card (set from JS). */
+.qcard-viewport{overflow:hidden;margin-top:12px;touch-action:pan-y;transition:height .32s ease;user-select:none;-webkit-user-select:none;cursor:grab}
+.qcard-viewport:active{cursor:grabbing}
+.qcard-track{display:flex;align-items:flex-start;transition:transform .32s ease;will-change:transform}
+.qcard-track.dragging{transition:none}
+.qcard{flex:0 0 100%;min-width:0;padding:2px}
+.qcard .mcq-q{margin-top:0}
+.qcard-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.qcard-arrow{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--teal);background:var(--surface);color:var(--teal);font-size:24px;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.qcard-arrow:disabled{opacity:.3;cursor:default}
+.qcard-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
+.qcard-count{font-weight:800;font-variant-numeric:tabular-nums;color:var(--teal);font-size:16px;line-height:1}
+.qcard-dots{display:flex;gap:8px}
+.qcard-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--teal);background:transparent;padding:0;cursor:pointer}
+.qcard-dot.answered{background:var(--teal)}
+.qcard-dot.current{transform:scale(1.4)}
+@media (prefers-reduced-motion:reduce){.qcard-viewport,.qcard-track{transition:none}}
 .identity-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
 .identity-table th,.identity-table td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .identity-table th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -725,6 +745,30 @@ html.pin-locked,html.pin-locked body{overflow:hidden}
   details{padding:12px}
   .quote-note{padding:16px 14px 12px}
   .pin-card{padding:32px 20px 28px}
+}
+
+/* ===== Final vote / accusation cards: face centred in the photo =====
+   Every suspect photo is a 16/10 frame. --py (object-position) centres
+   the face vertically where the crop allows; the img is then scaled by
+   --zoom about the face point (--fx/--oy, its rendered position in the
+   frame) and translated so that point lands dead centre of the photo.
+   Values are per character, measured from each portrait's face. */
+.vote-photo{display:block;position:relative;overflow:hidden;aspect-ratio:16/10;border-radius:9px;background:var(--surface2);margin-bottom:10px}
+.vote-photo img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,50%);transform-origin:calc(var(--fx,.5)*100%) calc(var(--oy,.5)*100%);transform:translate(calc((.5 - var(--fx,.5))*100%),calc((.5 - var(--oy,.5))*100%)) scale(var(--zoom,1))}
+.vote-grid .char-card{padding:12px}
+#pVote301Grid,#pVote201Grid{max-width:960px;margin-left:auto;margin-right:auto}
+/* Phones: shrink the vote cards so every option is on one screen —
+   Party keeps all four monsters in a single row per room (301 and 201
+   both visible without scrolling), Harrow's six suspects go 3 x 2. */
+@media(max-width:620px){
+  #pVote301Grid,#pVote201Grid{grid-template-columns:repeat(4,1fr)!important;gap:6px;margin-top:8px}
+  #voteGrid{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .vote-grid .char-card{padding:6px;border-radius:10px}
+  .vote-photo{border-radius:7px;margin-bottom:6px}
+  .vote-grid .char-card h3{font-size:13px;margin:2px 0 2px;line-height:1.2}
+  #voteGrid .char-card h3{font-size:13.5px}
+  .vote-grid .char-card .role{font-size:9.5px;letter-spacing:.03em;line-height:1.3}
+  #p-view-vote>h3{margin-top:12px!important}
 }
 </style>
 </head>
@@ -1662,6 +1706,112 @@ function mcqResultHtml(i){
   if(sel===item.correct)return '<span class="mcq-result ok">'+(i+1)+'. ✓ You picked '+"ABCD"[sel]+" — correct (+1 point)</span>";
   return '<span class="mcq-result no">'+(i+1)+'. ✗ '+(sel===null?"You didn’t answer":"You picked "+"ABCD"[sel])+" — the correct option is "+"ABCD"[item.correct]+" (0 points)</span>";
 }
+/* ---- Swipeable question cards (both cases, every act) ----
+   One question card visible at a time: swipe/drag sideways, tap the
+   arrows or a dot. The current card index lives on the game state
+   (state.qIndex / pState.qIndex, per act) so answering — which
+   re-renders the whole stage — keeps the player on the same card.
+   Answered selections, the Check-the-answers unlock and the green/red
+   feedback are untouched; this only changes how questions are paged. */
+function qCardIndex(store,stage,count){
+  if(!store.qIndex)store.qIndex={};
+  var i=store.qIndex[stage]||0;
+  if(i<0)i=0; if(i>count-1)i=Math.max(0,count-1);
+  store.qIndex[stage]=i; return i;
+}
+function qCardsHtml(attr,questions,mcqs,selFn,discussed,seen,idx){
+  var h='<div class="qcard-viewport"><div class="qcard-track" style="transform:translateX(-'+(idx*100)+'%)">';
+  questions.forEach(function(x,i){
+    var item=mcqs[i]; if(!item)return;
+    var sel=selFn(i);
+    h+='<div class="qcard"><div class="mcq-q"><p class="mcq-qtext">'+(i+1)+'. '+esc(x)+'</p><div class="mcq-opts">';
+    item.options.forEach(function(opt,j){
+      var cls="mcq-opt"+(sel===j?" selected":"")+(seen&&j===item.correct?" correct":"")+(seen&&sel===j&&j!==item.correct?" wrong":"");
+      h+='<button type="button" class="'+cls+'" '+attr+'="'+i+':'+j+'" '+((!discussed||seen)?"disabled":"")+' aria-pressed="'+(sel===j)+'"><span class="mcq-letter">'+"ABCD"[j]+'</span><span>'+esc(opt)+'</span></button>';
+    });
+    h+='</div></div></div>';
+  });
+  h+='</div></div>';
+  h+='<div class="qcard-nav">'
+    +'<button type="button" class="qcard-arrow" data-qnav="-1" aria-label="Previous question"'+(idx===0?" disabled":"")+'>‹</button>'
+    +'<div class="qcard-mid"><span class="qcard-count" aria-live="polite">'+(idx+1)+' / '+questions.length+'</span><span class="qcard-dots">';
+  questions.forEach(function(x,i){
+    var answered=selFn(i)!==null;
+    h+='<button type="button" class="qcard-dot'+(answered?" answered":"")+(i===idx?" current":"")+'" data-qdot="'+i+'" aria-label="Question '+(i+1)+(answered?", answered":"")+'"></button>';
+  });
+  h+='</span></div>'
+    +'<button type="button" class="qcard-arrow" data-qnav="1" aria-label="Next question"'+(idx>=questions.length-1?" disabled":"")+'>›</button>'
+    +'</div>';
+  return h;
+}
+function bindQCards(box,store,stage,count){
+  var vp=box.querySelector(".qcard-viewport"); if(!vp||!count)return;
+  var track=vp.querySelector(".qcard-track");
+  var cards=vp.querySelectorAll(".qcard");
+  var countEl=box.querySelector(".qcard-count");
+  var prev=box.querySelector('[data-qnav="-1"]'),next=box.querySelector('[data-qnav="1"]');
+  var dots=box.querySelectorAll("[data-qdot]");
+  function sync(){
+    var idx=qCardIndex(store,stage,count);
+    track.style.transform="translateX(-"+(idx*100)+"%)";
+    if(countEl)countEl.textContent=(idx+1)+" / "+count;
+    if(prev)prev.disabled=idx===0;
+    if(next)next.disabled=idx>=count-1;
+    dots.forEach(function(d,i){d.classList.toggle("current",i===idx)});
+    var card=cards[idx];
+    if(card&&vp.clientWidth)vp.style.height=card.offsetHeight+"px";
+  }
+  function go(i){ if(!store.qIndex)store.qIndex={}; store.qIndex[stage]=Math.max(0,Math.min(count-1,i)); sync(); }
+  if(prev)prev.addEventListener("click",function(){go(qCardIndex(store,stage,count)-1)});
+  if(next)next.addEventListener("click",function(){go(qCardIndex(store,stage,count)+1)});
+  dots.forEach(function(d){d.addEventListener("click",function(){go(parseInt(d.getAttribute("data-qdot"),10))})});
+  /* Swipe / drag: horizontal movement pages the cards, vertical still
+     scrolls the page (touch-action:pan-y). A real drag suppresses the
+     click it would otherwise land on an option button. */
+  var startX=0,startY=0,dx=0,dragging=false,activeId=null,suppressClickUntil=0;
+  vp.addEventListener("pointerdown",function(e){
+    if(activeId!==null)return;
+    activeId=e.pointerId; startX=e.clientX; startY=e.clientY; dx=0; dragging=false;
+  });
+  vp.addEventListener("pointermove",function(e){
+    if(e.pointerId!==activeId)return;
+    dx=e.clientX-startX; var dy=e.clientY-startY;
+    if(!dragging){
+      if(Math.abs(dx)<8||Math.abs(dx)<=Math.abs(dy))return;
+      dragging=true; track.classList.add("dragging");
+      try{vp.setPointerCapture(e.pointerId)}catch(err){}
+    }
+    var idx=qCardIndex(store,stage,count),shift=dx;
+    if((idx===0&&dx>0)||(idx===count-1&&dx<0))shift=dx*0.35;
+    track.style.transform="translateX(calc(-"+(idx*100)+"% + "+shift+"px))";
+  });
+  function endDrag(e){
+    if(e.pointerId!==activeId)return;
+    activeId=null;
+    if(!dragging)return;
+    dragging=false; track.classList.remove("dragging");
+    suppressClickUntil=Date.now()+350;
+    var idx=qCardIndex(store,stage,count);
+    var threshold=Math.min(60,(vp.clientWidth||300)*0.18);
+    if(dx<-threshold)go(idx+1); else if(dx>threshold)go(idx-1); else sync();
+    dx=0;
+  }
+  vp.addEventListener("pointerup",endDrag);
+  vp.addEventListener("pointercancel",endDrag);
+  vp.addEventListener("click",function(e){
+    if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
+  },true);
+  vp._qSync=sync;
+  sync();
+  requestAnimationFrame(sync);
+}
+if(!window._qCardResizeBound){
+  window._qCardResizeBound=true;
+  window.addEventListener("resize",function(){
+    document.querySelectorAll(".qcard-viewport").forEach(function(vp){if(vp._qSync)vp._qSync()});
+  });
+}
+
 function renderStage(){
   var st=HARROW_STAGES[state.stage-1];var c=state.char;if(!c)return;
   var scriptPhase=state.stage===1&&state.act1Phase==="script";
@@ -1699,20 +1849,12 @@ function renderStage(){
   var answeredQ=mcqAnswered(state.stage);
   var inRoom=(typeof room!=="undefined"&&room&&room.active);
   var q='<span class="m-tag" style="color:var(--teal)">❓ Questions for this act</span>';
-  q+='<p class="mcq-hint">'+(seenQ?"The correct option is marked green below."
-    :discussedQ?("Pick one option (A–D) for every question — "+answeredQ+" / "+mcqs.length+" answered."+(inRoom&&!room.isHost?" Answer your own questions; the host reveals the answers for the room.":""))
+  q+='<p class="mcq-hint">'+(seenQ?"Swipe through the cards — the correct option is marked green on each."
+    :discussedQ?("Pick one option (A–D) for every question — swipe or use the arrows — "+answeredQ+" / "+mcqs.length+" answered."+(inRoom&&!room.isHost?" Answer your own questions; the host reveals the answers for the room.":""))
     :"Discuss each question together first, then mark this act discussed below to unlock the A–D options.")+'</p>';
-  st.questions.forEach(function(x,i){
-    var item=mcqs[i];if(!item)return;
-    var sel=mcqSel(state.stage,i);
-    q+='<div class="mcq-q"><p class="mcq-qtext">'+(i+1)+'. '+esc(x)+'</p><div class="mcq-opts">';
-    item.options.forEach(function(opt,j){
-      var cls="mcq-opt"+(sel===j?" selected":"")+(seenQ&&j===item.correct?" correct":"")+(seenQ&&sel===j&&j!==item.correct?" wrong":"");
-      q+='<button type="button" class="'+cls+'" data-mcq="'+i+':'+j+'" '+((!discussedQ||seenQ)?"disabled":"")+' aria-pressed="'+(sel===j)+'"><span class="mcq-letter">'+"ABCD"[j]+'</span><span>'+esc(opt)+'</span></button>';
-    });
-    q+='</div></div>';
-  });
+  q+=qCardsHtml("data-mcq",st.questions,mcqs,function(i){return mcqSel(state.stage,i)},discussedQ,seenQ,qCardIndex(state,state.stage,st.questions.length));
   $("questionsBox").innerHTML=q;
+  bindQCards($("questionsBox"),state,state.stage,st.questions.length);
   document.querySelectorAll("[data-mcq]").forEach(function(el){el.addEventListener("click",function(){
     if(state.answersSeen[state.stage]||!state.discussed[state.stage])return;
     var parts=el.getAttribute("data-mcq").split(":");
@@ -1755,9 +1897,20 @@ function renderStage(){
   }
   updateStatus();
 }
+/* Per-portrait face position for the vote cards (see .vote-photo CSS):
+   --fx/--oy = face centre in the rendered frame, --py = object-position
+   that centres it vertically, --zoom = headshot scale about the face. */
+var HARROW_VOTE_CROP={
+ sarah:"--fx:.525;--oy:.496;--py:0%;--zoom:1.12",
+ claire:"--fx:.542;--oy:.5;--py:14.3%;--zoom:1.12",
+ daniel:"--fx:.493;--oy:.5;--py:22.3%;--zoom:1.12",
+ priya:"--fx:.552;--oy:.5;--py:2%;--zoom:1.12",
+ marcus:"--fx:.512;--oy:.496;--py:0%;--zoom:1.12",
+ elena:"--fx:.472;--oy:.48;--py:0%;--zoom:1.12"
+};
 function renderVote(){
   var html="";
-  CHARACTERS.forEach(function(c){var p=PORTRAITS[c.id];html+='<button type="button" class="char-card" data-vote="'+c.name+'"><img class="char-img" src="'+p[0]+'" alt="'+p[1]+'" loading="lazy"><div class="role">'+c.role+'</div><h3>'+c.name+'</h3></button>'});
+  CHARACTERS.forEach(function(c){var p=PORTRAITS[c.id];html+='<button type="button" class="char-card" data-vote="'+c.name+'"><span class="vote-photo" style="'+(HARROW_VOTE_CROP[c.id]||"")+'"><img src="'+p[0]+'" alt="'+p[1]+'" loading="lazy"></span><div class="role">'+c.role+'</div><h3>'+c.name+'</h3></button>'});
   $("voteGrid").innerHTML=html;
   document.querySelectorAll("[data-vote]").forEach(function(el){el.addEventListener("click",function(){
     document.querySelectorAll("[data-vote]").forEach(function(x){x.classList.remove("selected")});el.classList.add("selected");
@@ -2940,20 +3093,12 @@ function pRenderStage(){
   var mcqs=PARTY_MCQ[pState.stage]||[];
   var answeredQ=pMcqAnswered(pState.stage);
   var q='<span class="m-tag" style="color:var(--teal)">❓ Questions for this round — everyone has the same questions</span>';
-  q+='<p class="mcq-hint">'+(seenQ?"The correct option is marked green below."
-    :discussedQ?("Pick one option (A–D) for every question — "+answeredQ+" / "+mcqs.length+" answered."+(pRoom.active&&!pRoom.isHost?" Answer your own questions; the host reveals the answers for the room.":""))
+  q+='<p class="mcq-hint">'+(seenQ?"Swipe through the cards — the correct option is marked green on each."
+    :discussedQ?("Pick one option (A–D) for every question — swipe or use the arrows — "+answeredQ+" / "+mcqs.length+" answered."+(pRoom.active&&!pRoom.isHost?" Answer your own questions; the host reveals the answers for the room.":""))
     :"Discuss each question together first, then mark this round discussed below to unlock the A–D options.")+'</p>';
-  st.questions.forEach(function(x,i){
-    var item=mcqs[i];if(!item)return;
-    var sel=pMcqSel(pState.stage,i);
-    q+='<div class="mcq-q"><p class="mcq-qtext">'+(i+1)+'. '+esc(x)+'</p><div class="mcq-opts">';
-    item.options.forEach(function(opt,j){
-      var cls="mcq-opt"+(sel===j?" selected":"")+(seenQ&&j===item.correct?" correct":"")+(seenQ&&sel===j&&j!==item.correct?" wrong":"");
-      q+='<button type="button" class="'+cls+'" data-pmcq="'+i+':'+j+'" '+((!discussedQ||seenQ)?"disabled":"")+' aria-pressed="'+(sel===j)+'"><span class="mcq-letter">'+"ABCD"[j]+'</span><span>'+esc(opt)+'</span></button>';
-    });
-    q+='</div></div>';
-  });
+  q+=qCardsHtml("data-pmcq",st.questions,mcqs,function(i){return pMcqSel(pState.stage,i)},discussedQ,seenQ,qCardIndex(pState,pState.stage,st.questions.length));
   $("pQuestionsBox").innerHTML=q;
+  bindQCards($("pQuestionsBox"),pState,pState.stage,st.questions.length);
   document.querySelectorAll("[data-pmcq]").forEach(function(el){el.addEventListener("click",function(){
     if(pState.answersSeen[pState.stage]||!pState.discussed[pState.stage])return;
     var parts=el.getAttribute("data-pmcq").split(":");
@@ -3019,11 +3164,21 @@ function pRenderStage(){
   }
   pUpdateStatus();
 }
+/* Per-monster face position for the vote cards (see .vote-photo CSS).
+   Monster C's face sits highest in its portrait, so it zooms most. */
+var PARTY_VOTE_CROP={
+ a:"--fx:.405;--oy:.5;--py:22.3%;--zoom:1.3",
+ b:"--fx:.548;--oy:.5;--py:4.7%;--zoom:1.39",
+ c:"--fx:.447;--oy:.251;--py:0%;--zoom:2",
+ d:"--fx:.531;--oy:.302;--py:0%;--zoom:1.7"
+};
 function pRenderVote(){
   [["pVote301Grid","301"],["pVote201Grid","201"]].forEach(function(pair){
     var html="";
     PARTY_CHARS.forEach(function(c){
-      html+='<button type="button" class="char-card" data-pvote'+pair[1]+'="'+c.id+'">'+pMediaSlot("party-char-"+c.key,"char-slot")+'<h3>'+esc(c.name)+'</h3></button>';
+      var media=PARTY_MEDIA["party-char-"+c.key];
+      var photo=(media&&media.src)?'<span class="vote-photo" style="'+(PARTY_VOTE_CROP[c.key]||"")+'"><img src="'+media.src+'" alt="'+esc(media.label)+'" loading="lazy" decoding="async"></span>':pMediaSlot("party-char-"+c.key,"char-slot");
+      html+='<button type="button" class="char-card" data-pvote'+pair[1]+'="'+c.id+'">'+photo+'<h3>'+esc(c.name)+'</h3></button>';
     });
     $(pair[0]).innerHTML=html;
     document.querySelectorAll("[data-pvote"+pair[1]+"]").forEach(function(el){el.addEventListener("click",function(){
